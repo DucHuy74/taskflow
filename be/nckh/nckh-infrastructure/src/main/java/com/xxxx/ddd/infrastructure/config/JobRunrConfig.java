@@ -6,6 +6,7 @@ import org.jobrunr.scheduling.JobScheduler;
 import org.jobrunr.server.JobActivator;
 import org.jobrunr.storage.StorageProvider;
 import org.jobrunr.storage.sql.mysql.MySqlStorageProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,12 +30,13 @@ public class JobRunrConfig {
     }
 
     @Bean
-    public JobScheduler jobScheduler(StorageProvider storageProvider, JobActivator jobActivator){
+    public JobScheduler jobScheduler(StorageProvider storageProvider, JobActivator jobActivator,
+                                     @Value("${taskflow.jobrunr.dashboard-port:8001}") int dashboardPort){
         return JobRunr.configure()
                 .useStorageProvider(storageProvider)
                 .useJobActivator(jobActivator)
                 .useBackgroundJobServer()
-                .useDashboard(8001)
+                .useDashboard(dashboardPort)
                 .initialize()
                 .getJobScheduler();
     }

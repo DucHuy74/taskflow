@@ -28,7 +28,7 @@ public class SocketService implements RealtimeNotificationPort {
     @PostConstruct
     public void start() {
         server.start();
-        log.info("Socket.IO server started at port 9092");
+        log.info("Socket.IO server started at port {}", server.getConfiguration().getPort());
 
         // Khi client connect
         server.addConnectListener(client -> {
