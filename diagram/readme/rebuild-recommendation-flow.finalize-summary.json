@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\project_taskflow\\taskflow\\diagram\\readme\\rebuild-recommendation-flow.json",
+    "sha256": "91d72400436664b86acaebd04ed45e3c3eadb7b1dc71a4e17f65bdb60893b0e1",
+    "bytes": 10097
+  },
+  "artifact": {
+    "path": "D:\\project_taskflow\\taskflow\\diagram\\readme\\rebuild-recommendation-flow.html",
+    "sha256": "05d67f14f600c771a12cabf369d52b2db2adf67aa746114080d9924e2a0096ea",
+    "bytes": 955678
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\project_taskflow\\taskflow\\diagram\\readme\\rebuild-recommendation-flow.finalize.json",
+    "summaryReceipt": "D:\\project_taskflow\\taskflow\\diagram\\readme\\rebuild-recommendation-flow.finalize-summary.json",
+    "browserCheckReceipt": "D:\\project_taskflow\\taskflow\\diagram\\readme\\rebuild-recommendation-flow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf",
+    "count": 15
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-11T02:30:43.227Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8413,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

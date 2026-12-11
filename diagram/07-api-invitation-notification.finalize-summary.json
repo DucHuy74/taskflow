@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\project_taskflow\\taskflow\\diagram\\07-api-invitation-notification.json",
+    "sha256": "feb89412b1a450714c08eed9e5bb9d4b22dd485d683ab9cc8049692b31a065b3",
+    "bytes": 6119
+  },
+  "artifact": {
+    "path": "D:\\project_taskflow\\taskflow\\diagram\\07-api-invitation-notification.html",
+    "sha256": "c7ff864a6fec5c9a7310c2246549dcef5db0fc27306a4e10e97237c5e08ce6cc",
+    "bytes": 944308
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "sequence",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "vi",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar",
+          "ru",
+          "th"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar, ru, th."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\project_taskflow\\taskflow\\diagram\\07-api-invitation-notification.finalize.json",
+    "summaryReceipt": "D:\\project_taskflow\\taskflow\\diagram\\07-api-invitation-notification.finalize-summary.json",
+    "browserCheckReceipt": "D:\\project_taskflow\\taskflow\\diagram\\07-api-invitation-notification.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf",
+    "count": 7
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-11T02:30:43.227Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8304,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

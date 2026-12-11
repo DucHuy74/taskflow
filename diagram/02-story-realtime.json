@@ -1,0 +1,342 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Luồng realtime: tạo story / di chuyển sprint → phân tích SVO",
+    "locale": "vi",
+    "output": "diagram/02-story-realtime.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "repository": {
+      "url": "https://github.com/DucHuy74/taskflow.git",
+      "provider": "github",
+      "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf"
+    }
+  },
+  "participants": [
+    {
+      "id": "fe",
+      "type": "frontend",
+      "label": "React web",
+      "sublabel": "BacklogPage",
+      "sources": [
+        {
+          "path": "fe_web/react-web/src/services/backlogService.ts",
+          "line": 40,
+          "end_line": 56,
+          "label": "POST tạo story"
+        },
+        {
+          "path": "fe_web/react-web/src/services/sprintService.ts",
+          "line": 60,
+          "end_line": 130,
+          "label": "sprint API"
+        }
+      ]
+    },
+    {
+      "id": "be",
+      "type": "backend",
+      "label": "Spring API",
+      "sublabel": "application service",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/userstory/impl/UserStoryAppServiceImpl.java",
+          "line": 50,
+          "end_line": 88,
+          "label": "create + afterCommit"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/sprint/impl/SprintAppServiceImpl.java",
+          "line": 110,
+          "end_line": 202,
+          "label": "start / complete sprint"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/support/TransactionalEvents.java",
+          "line": 11,
+          "end_line": 22,
+          "label": "afterCommit"
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL nckh",
+      "sublabel": "primary",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/application.yml",
+          "line": 21,
+          "end_line": 28,
+          "label": "master / slave"
+        }
+      ]
+    },
+    {
+      "id": "rabbit",
+      "type": "messagebus",
+      "label": "RabbitMQ",
+      "sublabel": "userstory.exchange",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/event/UserStoryEventPublisher.java",
+          "line": 17,
+          "end_line": 56,
+          "label": "publish created / moved"
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/config/rmq/RabbitConfig.java",
+          "line": 11,
+          "end_line": 26,
+          "label": "queues"
+        }
+      ]
+    },
+    {
+      "id": "consumer",
+      "type": "backend",
+      "label": "Python consumer",
+      "sublabel": "spaCy + word2vec",
+      "explanation": "Process chạy bằng `python -m src.messaging.consumer`. Model spaCy/word2vec được load một lần khi khởi động. Mỗi message: parse câu (standard → generic → w2v), chuẩn hoá thuật ngữ, lưu MySQL rồi ghi Neo4j dưới shared lock của workspace.",
+      "sources": [
+        {
+          "path": "analyze_user_stories/src/messaging/consumer.py",
+          "line": 43,
+          "end_line": 124,
+          "label": "handle_story_created"
+        },
+        {
+          "path": "analyze_user_stories/src/messaging/consumer.py",
+          "line": 127,
+          "end_line": 206,
+          "label": "moved + ack/nack"
+        },
+        {
+          "path": "analyze_user_stories/src/services/parsing/parse_orchestrator.py",
+          "line": 19,
+          "end_line": 52,
+          "label": "chuỗi parser"
+        }
+      ]
+    },
+    {
+      "id": "analyzedb",
+      "type": "database",
+      "label": "MySQL analyze_us",
+      "sublabel": "analyze_story_results",
+      "sources": [
+        {
+          "path": "analyze_user_stories/src/services/analyze_persistence_service.py",
+          "line": 9,
+          "end_line": 70,
+          "label": "save / is_processed / update"
+        }
+      ]
+    },
+    {
+      "id": "neo4j",
+      "type": "database",
+      "label": "Neo4j",
+      "sublabel": "Term · UserStory",
+      "sources": [
+        {
+          "path": "analyze_user_stories/src/services/neo4j_service.py",
+          "line": 16,
+          "end_line": 99,
+          "label": "save_svo"
+        },
+        {
+          "path": "analyze_user_stories/src/services/neo4j_service.py",
+          "line": 177,
+          "end_line": 230,
+          "label": "context + role labels"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 615,
+      "label": "A. Tạo user story"
+    },
+    {
+      "from": 630,
+      "to": 870,
+      "label": "B. Start / complete sprint"
+    }
+  ],
+  "messages": [
+    {
+      "id": "create-req",
+      "from": "fe",
+      "to": "be",
+      "y": 170,
+      "label": "POST /user-stories/workspace/{id}",
+      "variant": "emphasis",
+      "note": "cần quyền ISSUE_CREATE"
+    },
+    {
+      "id": "create-save",
+      "from": "be",
+      "to": "mysql",
+      "y": 220,
+      "label": "saveAll (ToDo, sprint = null)"
+    },
+    {
+      "id": "create-resp",
+      "from": "be",
+      "to": "fe",
+      "y": 250,
+      "label": "200 UserStoryResponse[]",
+      "variant": "return"
+    },
+    {
+      "id": "create-pub",
+      "from": "be",
+      "to": "rabbit",
+      "y": 280,
+      "label": "USER_STORY_CREATED v1",
+      "variant": "dashed",
+      "note": "sau commit; key userstory.created; payload id, storyText, workspaceId, backlogId"
+    },
+    {
+      "id": "create-deliver",
+      "from": "rabbit",
+      "to": "consumer",
+      "y": 345,
+      "label": "userstory.created.queue",
+      "variant": "dashed",
+      "note": "prefetch 1, ack thủ công"
+    },
+    {
+      "id": "create-check",
+      "from": "consumer",
+      "to": "analyzedb",
+      "y": 395,
+      "label": "is_processed(story_id)?",
+      "note": "đã có kết quả → ack & bỏ qua"
+    },
+    {
+      "id": "create-store",
+      "from": "consumer",
+      "to": "analyzedb",
+      "y": 455,
+      "label": "save_result: SVO + canonical",
+      "emphasis": true,
+      "note": "parse standard → generic → w2v; thiếu action/object thì bỏ"
+    },
+    {
+      "id": "create-graph",
+      "from": "consumer",
+      "to": "neo4j",
+      "y": 530,
+      "label": "save_svo (source=REALTIME)",
+      "emphasis": true,
+      "note": "MERGE Term + PERFORM/TARGET, rồi refresh_role_labels"
+    },
+    {
+      "id": "create-ack",
+      "from": "consumer",
+      "to": "rabbit",
+      "y": 600,
+      "label": "ack (lỗi → nack, không requeue)",
+      "variant": "return"
+    },
+    {
+      "id": "move-req",
+      "from": "fe",
+      "to": "be",
+      "y": 650,
+      "label": "POST /sprints/{id}/start | complete",
+      "variant": "emphasis",
+      "note": "cần quyền SPRINT_MANAGE"
+    },
+    {
+      "id": "move-save",
+      "from": "be",
+      "to": "mysql",
+      "y": 700,
+      "label": "cập nhật sprint + story"
+    },
+    {
+      "id": "move-pub",
+      "from": "be",
+      "to": "rabbit",
+      "y": 730,
+      "label": "USER_STORY_MOVED v1 (mỗi story)",
+      "variant": "dashed",
+      "note": "start: sprintId; complete: story chưa Done về backlog"
+    },
+    {
+      "id": "move-deliver",
+      "from": "rabbit",
+      "to": "consumer",
+      "y": 795,
+      "label": "userstory.moved.queue",
+      "variant": "dashed"
+    },
+    {
+      "id": "move-sql",
+      "from": "consumer",
+      "to": "analyzedb",
+      "y": 825,
+      "label": "update_context(sprint, backlog)"
+    },
+    {
+      "id": "move-graph",
+      "from": "consumer",
+      "to": "neo4j",
+      "y": 855,
+      "label": "update_story_context trên cạnh SVO"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "be",
+      "from": 165,
+      "to": 290,
+      "type": "backend"
+    },
+    {
+      "participant": "consumer",
+      "from": 340,
+      "to": 610,
+      "type": "backend"
+    },
+    {
+      "participant": "be",
+      "from": 645,
+      "to": 740,
+      "type": "backend"
+    },
+    {
+      "participant": "consumer",
+      "from": 790,
+      "to": 865,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Điểm then chốt",
+      "items": [
+        "FE nhận 200 ngay sau khi lưu MySQL; phân tích NLP chạy nền",
+        "Event chỉ được publish sau khi transaction commit (TransactionalEvents.afterCommit)",
+        "Ghi Neo4j giữ shared lock theo workspace để không đụng rebuild đang chạy"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Cần lưu ý",
+      "items": [
+        "Không có kết quả nào trả về Spring/FE: FE có poll analysisStatus nhưng BE không trả trường này",
+        "Thêm story vào sprint (POST /sprints/{id}/user-stories) không phát USER_STORY_MOVED; chỉ start/complete sprint mới phát",
+        "Fallback w2v đọc từ vựng analyze_story_results qua session replica (db_slave): chỉ chạy được nếu replica có bảng này, cần kiểm tra .env"
+      ]
+    }
+  ]
+}

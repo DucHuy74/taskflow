@@ -1,0 +1,201 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Pipeline rebuild_workspace trong batch_runner",
+    "locale": "vi",
+    "output": "diagram/04-pipeline-rebuild.html",
+    "quality_profile": "showcase",
+    "parentHref": "03-rebuild-recommendation.html",
+    "repository": {
+      "url": "https://github.com/DucHuy74/taskflow.git",
+      "provider": "github",
+      "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf"
+    },
+    "legend": {
+      "entries": {
+        "backend": { "label": "Tính toán trong bộ nhớ" },
+        "database": { "label": "Đọc / ghi kho dữ liệu" },
+        "security": { "label": "Điều kiện rẽ nhánh" },
+        "messagebus": { "label": "Phát sự kiện RabbitMQ" }
+      }
+    }
+  },
+  "lanes": [
+    { "id": "src", "label": "MySQL (analyze_us / replica)" },
+    { "id": "calc", "label": "Tính toán Python" },
+    { "id": "graph", "label": "Neo4j" },
+    { "id": "bus", "label": "RabbitMQ" }
+  ],
+  "phases": [
+    { "id": "loading", "label": "LOADING", "fromCol": 0, "toCol": 2 },
+    { "id": "graphwrite", "label": "Ghi graph", "fromCol": 3, "toCol": 3, "variant": "emphasis" },
+    { "id": "scoring", "label": "SCORING", "fromCol": 4, "toCol": 4 },
+    { "id": "publishing", "label": "PUBLISHING", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["load", "enough", "normalize", "rules", "rebuild", "priority", "pairs", "savepairs", "publish"],
+  "nodes": [
+    {
+      "id": "load",
+      "lane": "src",
+      "col": 0,
+      "type": "database",
+      "label": "Đọc SVO workspace",
+      "sublabel": "analyze_story_results",
+      "sources": [
+        { "path": "analyze_user_stories/src/services/graph_batch_service.py", "line": 110, "end_line": 134, "label": "query + gom SVO" }
+      ]
+    },
+    {
+      "id": "enough",
+      "lane": "calc",
+      "col": 0,
+      "type": "security",
+      "label": "Đủ dữ liệu?",
+      "sublabel": "ít nhất 3 SVO",
+      "sources": [
+        { "path": "analyze_user_stories/src/services/graph_batch_service.py", "line": 136, "end_line": 145, "label": "len(all_svo) < 3" }
+      ]
+    },
+    {
+      "id": "early",
+      "lane": "bus",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Kết thúc sớm",
+      "sublabel": "0 candidate",
+      "sources": [
+        { "path": "analyze_user_stories/src/services/graph_batch_service.py", "line": 137, "end_line": 145, "label": "return SUCCEEDED" }
+      ]
+    },
+    {
+      "id": "normalize",
+      "lane": "calc",
+      "col": 1,
+      "type": "backend",
+      "label": "Chuẩn hoá ngữ nghĩa",
+      "sublabel": "similarity → canonical_map",
+      "sources": [
+        { "path": "analyze_user_stories/src/services/semantic_normalization_service.py", "line": 19, "end_line": 33, "label": "process" },
+        { "path": "analyze_user_stories/src/services/graph_batch_service.py", "line": 148, "end_line": 156, "label": "gọi trong batch" }
+      ]
+    },
+    {
+      "id": "rules",
+      "lane": "calc",
+      "col": 2,
+      "type": "backend",
+      "label": "Luật kết hợp",
+      "sublabel": "apriori (mlxtend)",
+      "sources": [
+        { "path": "analyze_user_stories/src/services/statistics_service.py", "line": 8, "end_line": 51, "label": "generate_association_rules" },
+        { "path": "analyze_user_stories/src/services/graph_batch_service.py", "line": 158, "end_line": 162, "label": "gọi trong batch" }
+      ]
+    },
+    {
+      "id": "context",
+      "lane": "src",
+      "col": 2,
+      "type": "database",
+      "label": "Đọc context story",
+      "sublabel": "user_story trên replica",
+      "explanation": "Lấy sprint/backlog hiện tại và text của từng story từ bảng user_story trên replica của Spring. Story không có trên replica thì dùng asr_sprint_id / asr_backlog_id trong analyze_story_results.",
+      "sources": [
+        { "path": "analyze_user_stories/src/services/graph_batch_service.py", "line": 38, "end_line": 100, "label": "text + context" },
+        { "path": "analyze_user_stories/src/models/user_story_model.py", "line": 4, "end_line": 13, "label": "bảng user_story" }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "lane": "graph",
+      "col": 3,
+      "type": "database",
+      "label": "Xoá & ghi lại graph",
+      "sublabel": "SVO BATCH · SIMILAR · ASSOCIATED",
+      "tag": "exclusive lock",
+      "sources": [
+        { "path": "analyze_user_stories/src/services/graph_batch_service.py", "line": 166, "end_line": 185, "label": "clear + save" },
+        { "path": "analyze_user_stories/src/services/neo4j_service.py", "line": 100, "end_line": 175, "label": "save_similarity / rules" },
+        { "path": "analyze_user_stories/src/messaging/batch_runner.py", "line": 113, "end_line": 128, "label": "exclusive lock" }
+      ]
+    },
+    {
+      "id": "priority",
+      "lane": "graph",
+      "col": 4,
+      "type": "database",
+      "label": "Tính priority",
+      "sublabel": "centrality → UserStory",
+      "sources": [
+        { "path": "analyze_user_stories/src/services/priority_service.py", "line": 211, "end_line": 261, "label": "compute_priority_for_workspace" }
+      ]
+    },
+    {
+      "id": "pairs",
+      "lane": "calc",
+      "col": 4,
+      "type": "backend",
+      "label": "Chấm điểm cặp story",
+      "sublabel": "map similarity / rule / priority",
+      "tag": "embedding nếu bật",
+      "explanation": "Đọc lại similarity, rule và priority từ Neo4j, dựng tập cặp story rồi chấm điểm bằng ranker xác định (không train model). Nếu RECOMMENDATION_EMBEDDINGS_ENABLED=true thì thêm độ tương đồng văn bản từ SentenceTransformer. Chỉ giữ cặp có điểm ≥ ngưỡng, tối đa REDUNDANCY_GRAPH_TOP_K.",
+      "sources": [
+        { "path": "analyze_user_stories/src/services/graph_batch_service.py", "line": 190, "end_line": 262, "label": "dựng & lọc cặp" },
+        { "path": "analyze_user_stories/src/services/redundancy_classification_service.py", "line": 71, "end_line": 150, "label": "pair dataset + score" }
+      ]
+    },
+    {
+      "id": "savepairs",
+      "lane": "graph",
+      "col": 5,
+      "type": "database",
+      "label": "Lưu kết quả",
+      "sublabel": "priority v2 · cặp trùng · metrics",
+      "sources": [
+        { "path": "analyze_user_stories/src/services/graph_batch_service.py", "line": 271, "end_line": 356, "label": "build + save outputs" }
+      ]
+    },
+    {
+      "id": "publish",
+      "lane": "bus",
+      "col": 5,
+      "type": "messagebus",
+      "label": "Publish kết quả",
+      "sublabel": "candidates + SUCCEEDED",
+      "sources": [
+        { "path": "analyze_user_stories/src/messaging/batch_runner.py", "line": 130, "end_line": 155, "label": "chunk 50 + status" }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "load-enough", "from": "load", "to": "enough" },
+    { "id": "enough-normalize", "from": "enough", "to": "normalize", "label": "≥ 3", "variant": "emphasis" },
+    { "id": "enough-early", "from": "enough", "to": "early", "label": "< 3", "role": "branch", "variant": "dashed" },
+    { "id": "normalize-rules", "from": "normalize", "to": "rules", "variant": "emphasis" },
+    { "id": "context-rebuild", "from": "context", "to": "rebuild", "label": "sprint/backlog", "role": "branch" },
+    { "id": "rules-rebuild", "from": "rules", "to": "rebuild", "variant": "emphasis" },
+    { "id": "rebuild-priority", "from": "rebuild", "to": "priority", "variant": "emphasis" },
+    { "id": "priority-pairs", "from": "priority", "to": "pairs", "label": "đọc lại map", "variant": "emphasis" },
+    { "id": "pairs-savepairs", "from": "pairs", "to": "savepairs", "variant": "emphasis" },
+    { "id": "savepairs-publish", "from": "savepairs", "to": "publish", "variant": "emphasis" },
+    { "id": "early-publish", "from": "early", "to": "publish", "label": "chunkCount = 0", "role": "branch", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Thứ tự an toàn",
+      "items": [
+        "Similarity và luật kết hợp được tính xong trong bộ nhớ trước khi xoá graph cũ",
+        "Cả pipeline giữ exclusive lock theo workspace nên consumer realtime phải chờ"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Tiến độ gửi về Spring",
+      "items": [
+        "LOADING 5% → 15%, EMBEDDING 35% và RETRIEVING 50% (chỉ khi bật embedding), SCORING 65%, PUBLISHING 90%",
+        "Lỗi bất kỳ bước nào → JOB_STATUS FAILED, nack không requeue"
+      ]
+    }
+  ]
+}

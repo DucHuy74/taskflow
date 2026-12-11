@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "0041321f-dd3c-478d-bd43-f71d77817a7b",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\project_taskflow\\taskflow\\diagram\\04-pipeline-rebuild.json",
+  "output": "D:\\project_taskflow\\taskflow\\diagram\\04-pipeline-rebuild.html",
+  "specification": {
+    "sha256": "ee1e02ee5a57f7e055fcfee72ae64e33febee57351ee94b8bd60b6ff2834ca7d",
+    "bytes": 8611
+  },
+  "artifact": {
+    "sha256": "45b5febee8fe9fd49b63cbee6955a62337b388615d9b38a9fc041f8766c2af9a",
+    "bytes": 952978
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "API 6/7 · Sprint (/sprints)",
+    "locale": "vi",
+    "output": "diagram/10-api-sprint.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "repository": {
+      "url": "https://github.com/DucHuy74/taskflow.git",
+      "provider": "github",
+      "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf"
+    }
+  },
+  "participants": [
+    {
+      "id": "fe",
+      "type": "frontend",
+      "label": "React web",
+      "sublabel": "sprintService.ts",
+      "sources": [
+        {
+          "path": "fe_web/react-web/src/services/sprintService.ts",
+          "line": 1,
+          "end_line": 145,
+          "label": "sprint API"
+        }
+      ]
+    },
+    {
+      "id": "be",
+      "type": "backend",
+      "label": "Sprint API",
+      "sublabel": "controller + service",
+      "explanation": "SprintController gọi SprintAppServiceImpl; riêng thêm nhiều story vào sprint đi qua SprintStoryRetryService: mỗi lần thử mở transaction mới (REQUIRES_NEW), thử tối đa 3 lần với backoff 100→500ms khi gặp PessimisticLockingFailureException.",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-controller/src/main/java/com/xxxx/ddd/controller/http/SprintController.java",
+          "line": 25,
+          "end_line": 150,
+          "label": "SprintController"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/sprint/impl/SprintAppServiceImpl.java",
+          "line": 59,
+          "end_line": 299,
+          "label": "SprintAppServiceImpl"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/sprint/SprintStoryRetryService.java",
+          "line": 20,
+          "end_line": 57,
+          "label": "retry 3 lần"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "WorkspaceAccess",
+      "sublabel": "require / requireSprint",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/access/impl/WorkspaceAccessServiceImpl.java",
+          "line": 55,
+          "end_line": 78,
+          "label": "grant sprint / story"
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL primary",
+      "sublabel": "sprint · user_story",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/db/migration/V4__add_sprint_dates.sql",
+          "label": "ngày sprint"
+        }
+      ]
+    },
+    {
+      "id": "replica",
+      "type": "database",
+      "label": "MySQL replica",
+      "sublabel": "chỉ @ReadOnly",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/config/datasource/DataSourceAspect.java",
+          "line": 12,
+          "end_line": 20,
+          "label": "chuyển SLAVE"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/sprint/impl/SprintAppServiceImpl.java",
+          "line": 97,
+          "end_line": 107,
+          "label": "getSprints @ReadOnly"
+        }
+      ]
+    },
+    {
+      "id": "rabbit",
+      "type": "messagebus",
+      "label": "RabbitMQ",
+      "sublabel": "userstory.moved",
+      "href": "02-story-realtime.html",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/event/UserStoryEventPublisher.java",
+          "line": 38,
+          "end_line": 56,
+          "label": "publishMoved"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 152,
+      "label": "A. Tạo / sửa / xem",
+      "to": 595
+    },
+    {
+      "from": 606,
+      "label": "B. Thêm / bỏ story",
+      "to": 969
+    },
+    {
+      "from": 980,
+      "label": "C. Start sprint",
+      "to": 1188
+    },
+    {
+      "from": 1200,
+      "label": "D. Complete sprint",
+      "to": 1365
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "fe",
+      "to": "be",
+      "y": 170,
+      "label": "POST /sprints/workspace/{id}",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m2",
+      "from": "be",
+      "to": "access",
+      "y": 202,
+      "label": "require(SPRINT_CREATE)",
+      "variant": "security"
+    },
+    {
+      "id": "m3",
+      "from": "be",
+      "to": "mysql",
+      "y": 234,
+      "label": "lưu Sprint",
+      "note": "endDate trước startDate → INVALID_SPRINT_DATES"
+    },
+    {
+      "id": "m4",
+      "from": "fe",
+      "to": "be",
+      "y": 312,
+      "label": "PUT /sprints/{id}"
+    },
+    {
+      "id": "m5",
+      "from": "be",
+      "to": "access",
+      "y": 344,
+      "label": "requireSprint(SPRINT_EDIT)",
+      "variant": "security"
+    },
+    {
+      "id": "m6",
+      "from": "be",
+      "to": "mysql",
+      "y": 376,
+      "label": "cập nhật tên / ngày"
+    },
+    {
+      "id": "m7",
+      "from": "fe",
+      "to": "be",
+      "y": 408,
+      "label": "GET /sprints/workspace/{id}"
+    },
+    {
+      "id": "m8",
+      "from": "be",
+      "to": "replica",
+      "y": 440,
+      "label": "sprint mới nhất trước",
+      "note": "@ReadOnly: cả bước kiểm SPRINT_VIEW cũng đọc replica"
+    },
+    {
+      "id": "m9",
+      "from": "fe",
+      "to": "be",
+      "y": 518,
+      "label": "GET /sprints/{id}/user-stories"
+    },
+    {
+      "id": "m10",
+      "from": "be",
+      "to": "mysql",
+      "y": 550,
+      "label": "story của sprint",
+      "note": "requireSprint(ISSUE_VIEW)"
+    },
+    {
+      "id": "m11",
+      "from": "fe",
+      "to": "be",
+      "y": 624,
+      "label": "POST /sprints/{id}/user-stories",
+      "variant": "emphasis",
+      "note": "bản 1 story: /{id}/user-stories/{storyId}"
+    },
+    {
+      "id": "m12",
+      "from": "be",
+      "to": "access",
+      "y": 690,
+      "label": "requireSprint(SPRINT_EDIT)",
+      "variant": "security",
+      "note": "sprint phải đang ToDo"
+    },
+    {
+      "id": "m13",
+      "from": "be",
+      "to": "mysql",
+      "y": 752,
+      "label": "SELECT … FOR UPDATE theo id đã sắp xếp",
+      "emphasis": true,
+      "note": "lock lỗi → retry tối đa 3 lần"
+    },
+    {
+      "id": "m14",
+      "from": "be",
+      "to": "mysql",
+      "y": 814,
+      "label": "story.sprint = sprint, backlog = null",
+      "note": "không phát USER_STORY_MOVED"
+    },
+    {
+      "id": "m15",
+      "from": "fe",
+      "to": "be",
+      "y": 876,
+      "label": "DELETE /sprints/user-stories/{storyId}"
+    },
+    {
+      "id": "m16",
+      "from": "be",
+      "to": "mysql",
+      "y": 908,
+      "label": "story.sprint = null",
+      "note": "requireUserStory(SPRINT_EDIT); không phát event"
+    },
+    {
+      "id": "m17",
+      "from": "fe",
+      "to": "be",
+      "y": 998,
+      "label": "POST /sprints/{id}/start",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m18",
+      "from": "be",
+      "to": "mysql",
+      "y": 1030,
+      "label": "khoá workspace FOR UPDATE",
+      "note": "requireSprint(SPRINT_MANAGE); READ_COMMITTED"
+    },
+    {
+      "id": "m19",
+      "from": "be",
+      "to": "mysql",
+      "y": 1096,
+      "label": "sprint ToDo → InProgress",
+      "note": "đã có sprint InProgress → SPRINT_ALREADY_ACTIVE"
+    },
+    {
+      "id": "m20",
+      "from": "be",
+      "to": "rabbit",
+      "y": 1174,
+      "label": "sau commit: USER_STORY_MOVED (sprintId)",
+      "variant": "dashed"
+    },
+    {
+      "id": "m21",
+      "from": "fe",
+      "to": "be",
+      "y": 1218,
+      "label": "POST /sprints/{id}/complete",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m22",
+      "from": "be",
+      "to": "mysql",
+      "y": 1250,
+      "label": "InProgress → Done",
+      "note": "story chưa Done về backlog, status ToDo"
+    },
+    {
+      "id": "m23",
+      "from": "be",
+      "to": "rabbit",
+      "y": 1316,
+      "label": "sau commit: USER_STORY_MOVED (backlogId)",
+      "variant": "dashed",
+      "note": "chỉ cho story bị đưa về backlog"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Cần lưu ý",
+      "items": [
+        "Đây là API duy nhất đọc replica; dữ liệu vừa ghi có thể chưa kịp sang",
+        "Thêm / bỏ story khỏi sprint không phát event: Neo4j chỉ biết sprint mới khi sprint được start",
+        "Bỏ story khỏi sprint không gán lại backlog (backlog vẫn null), dù GET backlog vẫn thấy nó vì lọc theo sprint = null"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "API 1/7 · Pipeline chung của mọi request + Profile",
+    "locale": "vi",
+    "output": "diagram/05-api-chung-profile.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "repository": {
+      "url": "https://github.com/DucHuy74/taskflow.git",
+      "provider": "github",
+      "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf"
+    }
+  },
+  "participants": [
+    {
+      "id": "fe",
+      "type": "frontend",
+      "label": "React web",
+      "sublabel": "axios api.ts",
+      "sources": [
+        {
+          "path": "fe_web/react-web/src/services/api.ts",
+          "line": 34,
+          "end_line": 49,
+          "label": "Bearer + x-api-key"
+        },
+        {
+          "path": "fe_web/react-web/src/services/authService.ts",
+          "line": 85,
+          "end_line": 170,
+          "label": "password / refresh grant"
+        }
+      ]
+    },
+    {
+      "id": "keycloak",
+      "type": "security",
+      "label": "Keycloak",
+      "sublabel": "realm nckh",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/identity/client/IdentityClient.java",
+          "line": 19,
+          "end_line": 36,
+          "label": "Feign admin API"
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/identity/adapter/IdentityServiceImpl.java",
+          "line": 38,
+          "end_line": 100,
+          "label": "createUser / updateUserName"
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "type": "security",
+      "label": "Spring Security",
+      "sublabel": "JWT resource server",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/config/SecurityConfig.java",
+          "line": 24,
+          "end_line": 46,
+          "label": "public endpoints + jwt"
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/config/CustomAuthoritiesConverter.java",
+          "line": 14,
+          "end_line": 30,
+          "label": "realm_access.roles"
+        }
+      ]
+    },
+    {
+      "id": "apikey",
+      "type": "security",
+      "label": "ApiKeyFilter",
+      "sublabel": "header x-api-key",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/filter/ApiKeyFilter.java",
+          "line": 28,
+          "end_line": 61,
+          "label": "doFilterInternal"
+        }
+      ]
+    },
+    {
+      "id": "be",
+      "type": "backend",
+      "label": "Controller + Service",
+      "sublabel": "Profile",
+      "explanation": "Mọi controller trả ApiResponse {code: 1000, result}. AppException và các lỗi khác được GlobalExceptionHandler đổi thành mã ErrorCode. DB mặc định đi primary; chỉ method có @ReadOnly (hiện chỉ SprintAppServiceImpl.getSprints) mới được DataSourceAspect chuyển sang replica.",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/profile/impl/ProfileAppServiceImpl.java",
+          "line": 34,
+          "end_line": 135,
+          "label": "ProfileAppServiceImpl"
+        },
+        {
+          "path": "be/nckh/nckh-controller/src/main/java/com/xxxx/ddd/controller/exception/GlobalExceptionHandler.java",
+          "line": 26,
+          "end_line": 92,
+          "label": "GlobalExceptionHandler"
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/config/datasource/DataSourceAspect.java",
+          "line": 9,
+          "end_line": 21,
+          "label": "@ReadOnly → replica"
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL nckh",
+      "sublabel": "primary (mặc định)",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/config/datasource/DataSourceConfig.java",
+          "line": 33,
+          "end_line": 57,
+          "label": "routing, default master"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 152,
+      "label": "A. Mọi request",
+      "to": 553
+    },
+    {
+      "from": 564,
+      "label": "B. Profile API",
+      "to": 1012
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "fe",
+      "to": "keycloak",
+      "y": 170,
+      "label": "lấy token (grant password / refresh)",
+      "variant": "security"
+    },
+    {
+      "id": "m2",
+      "from": "keycloak",
+      "to": "fe",
+      "y": 202,
+      "label": "access_token + refresh_token",
+      "variant": "return"
+    },
+    {
+      "id": "m3",
+      "from": "fe",
+      "to": "security",
+      "y": 234,
+      "label": "HTTP + Bearer + x-api-key",
+      "variant": "emphasis",
+      "note": "chỉ /register, /error và OPTIONS không cần JWT"
+    },
+    {
+      "id": "m4",
+      "from": "security",
+      "to": "keycloak",
+      "y": 312,
+      "label": "kiểm chữ ký JWT (JWKS issuer)",
+      "variant": "security",
+      "note": "realm_access.roles → ROLE_*"
+    },
+    {
+      "id": "m5",
+      "from": "security",
+      "to": "apikey",
+      "y": 374,
+      "label": "qua filter tiếp theo"
+    },
+    {
+      "id": "m6",
+      "from": "apikey",
+      "to": "mysql",
+      "y": 406,
+      "label": "tìm ApiKey theo header",
+      "note": "thiếu / sai / tắt / hết hạn → 401"
+    },
+    {
+      "id": "m7",
+      "from": "apikey",
+      "to": "be",
+      "y": 472,
+      "label": "vào controller"
+    },
+    {
+      "id": "m8",
+      "from": "be",
+      "to": "fe",
+      "y": 504,
+      "label": "ApiResponse { code: 1000, result }",
+      "variant": "return",
+      "note": "lỗi → GlobalExceptionHandler trả mã ErrorCode"
+    },
+    {
+      "id": "m9",
+      "from": "fe",
+      "to": "be",
+      "y": 582,
+      "label": "POST /register",
+      "variant": "emphasis",
+      "note": "không cần JWT nhưng vẫn cần x-api-key"
+    },
+    {
+      "id": "m10",
+      "from": "be",
+      "to": "keycloak",
+      "y": 648,
+      "label": "client_credentials → tạo user",
+      "variant": "security",
+      "note": "POST /admin/realms/nckh/users"
+    },
+    {
+      "id": "m11",
+      "from": "be",
+      "to": "mysql",
+      "y": 710,
+      "label": "lưu Profile (userId từ Keycloak)"
+    },
+    {
+      "id": "m12",
+      "from": "fe",
+      "to": "be",
+      "y": 742,
+      "label": "GET /my-profile"
+    },
+    {
+      "id": "m13",
+      "from": "be",
+      "to": "mysql",
+      "y": 774,
+      "label": "findByUserId(sub của JWT)"
+    },
+    {
+      "id": "m14",
+      "from": "fe",
+      "to": "be",
+      "y": 806,
+      "label": "PUT /my-profile",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m15",
+      "from": "be",
+      "to": "keycloak",
+      "y": 838,
+      "label": "cập nhật họ tên trước",
+      "variant": "security"
+    },
+    {
+      "id": "m16",
+      "from": "be",
+      "to": "mysql",
+      "y": 870,
+      "label": "lưu Profile",
+      "note": "lỗi DB → revert tên trên Keycloak"
+    },
+    {
+      "id": "m17",
+      "from": "fe",
+      "to": "be",
+      "y": 936,
+      "label": "GET /profiles",
+      "note": "@PreAuthorize hasRole('ADMIN')"
+    },
+    {
+      "id": "m18",
+      "from": "be",
+      "to": "mysql",
+      "y": 998,
+      "label": "findAll profile"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Áp dụng cho mọi API ở các diagram sau",
+      "items": [
+        "Spring Security (order -100) chạy trước ApiKeyFilter (servlet filter mặc định)",
+        "Profile được tự tạo từ claim JWT ở lần đầu gọi API có kiểm quyền (getOrCreateCurrentProfile)",
+        "Kiểm quyền workspace nằm ở WorkspaceAccessService: role của member + resource grant"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Cần lưu ý",
+      "items": [
+        "Chỉ GET /sprints/workspace/{id} đọc replica; mọi API khác đọc/ghi primary",
+        "Redis được cấu hình trong application.yml nhưng không có code nào dùng"
+      ]
+    }
+  ]
+}

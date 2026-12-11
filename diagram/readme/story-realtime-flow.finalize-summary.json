@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\project_taskflow\\taskflow\\diagram\\readme\\story-realtime-flow.json",
+    "sha256": "971555a71f4fb0ddc648684e7998fffb2fc09b1cfb6bd9178543ffd2eac2701a",
+    "bytes": 8109
+  },
+  "artifact": {
+    "path": "D:\\project_taskflow\\taskflow\\diagram\\readme\\story-realtime-flow.html",
+    "sha256": "0a9e5389def2ebc9c8287d2e14b12d871f99a89406940ce2a2f6049fb1c17c5b",
+    "bytes": 948262
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\project_taskflow\\taskflow\\diagram\\readme\\story-realtime-flow.finalize.json",
+    "summaryReceipt": "D:\\project_taskflow\\taskflow\\diagram\\readme\\story-realtime-flow.finalize-summary.json",
+    "browserCheckReceipt": "D:\\project_taskflow\\taskflow\\diagram\\readme\\story-realtime-flow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf",
+    "count": 14
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-11T02:30:43.227Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8093,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

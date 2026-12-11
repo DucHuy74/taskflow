@@ -1,0 +1,398 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "TaskFlow: luồng e2e từ FE → BE → analyze_user_stories",
+    "locale": "vi",
+    "output": "diagram/01-tong-quan.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/DucHuy74/taskflow.git",
+      "provider": "github",
+      "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Người dùng",
+      "sublabel": "trình duyệt",
+      "icon": "person"
+    },
+    {
+      "id": "fe",
+      "type": "frontend",
+      "label": "React web",
+      "sublabel": "fe_web/react-web",
+      "explanation": "Axios gắn Bearer token (từ Keycloak) và header x-api-key vào mọi request. Trang Graph gọi GraphQL workspaceGraph; nút Rebuild gọi POST /workspace/{id}/rebuild-graph rồi poll GET /recommendation-jobs/latest mỗi 2 giây.",
+      "sources": [
+        {
+          "path": "fe_web/react-web/src/services/api.ts",
+          "line": 34,
+          "end_line": 49,
+          "label": "Bearer + x-api-key"
+        },
+        {
+          "path": "fe_web/react-web/src/pages/WorkspaceGraphPage.tsx",
+          "line": 42,
+          "end_line": 90,
+          "label": "rebuild + poll job"
+        }
+      ]
+    },
+    {
+      "id": "keycloak",
+      "type": "security",
+      "label": "Keycloak",
+      "sublabel": "realm nckh · OIDC",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/config/SecurityConfig.java",
+          "line": 41,
+          "label": "oauth2 resource server"
+        },
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/application.yml",
+          "line": 68,
+          "label": "issuer-uri"
+        }
+      ]
+    },
+    {
+      "id": "be",
+      "type": "backend",
+      "label": "Spring Boot API",
+      "sublabel": "be/nckh · REST + GraphQL",
+      "explanation": "Controller → application service → domain. Sau khi transaction commit, service publish sự kiện lên RabbitMQ (TransactionalEvents.afterCommit). RecommendationEventConsumer cũng chạy trong process này để nhận kết quả từ Python.",
+      "href": "02-story-realtime.html",
+      "drilldowns": [
+        {
+          "href": "02-story-realtime.html",
+          "label": "Tạo / di chuyển story",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "03-rebuild-recommendation.html",
+          "label": "Rebuild graph → recommendation",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "05-api-chung-profile.html",
+          "label": "API: pipeline chung + Profile",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "06-api-workspace.html",
+          "label": "API: Workspace",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "07-api-invitation-notification.html",
+          "label": "API: Invitation + Notification",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "08-api-role-acl.html",
+          "label": "API: Role & ACL",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "09-api-user-story.html",
+          "label": "API: User story",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "10-api-sprint.html",
+          "label": "API: Sprint",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "11-api-recommendation-graphql.html",
+          "label": "API: Recommendation + GraphQL",
+          "diagram_type": "sequence"
+        }
+      ],
+      "sources": [
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/userstory/impl/UserStoryAppServiceImpl.java",
+          "line": 50,
+          "end_line": 88,
+          "label": "create + afterCommit"
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/event/RecommendationEventConsumer.java",
+          "line": 33,
+          "end_line": 98,
+          "label": "nhận job-status/candidates"
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/graphql/resolver/GraphQueryResolver.java",
+          "line": 16,
+          "end_line": 48,
+          "label": "GraphQL workspaceGraph"
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL nckh",
+      "sublabel": "primary ghi · replica đọc",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/application.yml",
+          "line": 21,
+          "end_line": 28,
+          "label": "master / slave"
+        },
+        {
+          "path": "analyze_user_stories/src/database/db_slave.py",
+          "line": 8,
+          "end_line": 24,
+          "label": "Python đọc replica"
+        }
+      ]
+    },
+    {
+      "id": "rabbit",
+      "type": "messagebus",
+      "label": "RabbitMQ",
+      "sublabel": "direct: userstory.exchange",
+      "explanation": "Một exchange cho mọi routing key: userstory.created, userstory.moved, graph.rebuild (Spring → Python) và recommendation.job-status, recommendation.candidates (Python → Spring, có DLQ).",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/config/rmq/RabbitConfig.java",
+          "line": 11,
+          "end_line": 26,
+          "label": "routing keys + queues"
+        }
+      ]
+    },
+    {
+      "id": "consumer",
+      "type": "backend",
+      "label": "Python consumer",
+      "sublabel": "src/messaging/consumer.py",
+      "tag": "realtime",
+      "href": "02-story-realtime.html",
+      "sources": [
+        {
+          "path": "analyze_user_stories/src/messaging/consumer.py",
+          "line": 43,
+          "end_line": 124,
+          "label": "handle_story_created"
+        },
+        {
+          "path": "analyze_user_stories/src/messaging/consumer.py",
+          "line": 127,
+          "end_line": 165,
+          "label": "handle_story_moved"
+        }
+      ]
+    },
+    {
+      "id": "batch",
+      "type": "backend",
+      "label": "Python batch_runner",
+      "sublabel": "src/messaging/batch_runner.py",
+      "tag": "rebuild",
+      "href": "03-rebuild-recommendation.html",
+      "drilldowns": [
+        {
+          "href": "03-rebuild-recommendation.html",
+          "label": "Rebuild graph → recommendation",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "04-pipeline-rebuild.html",
+          "label": "Pipeline rebuild_workspace",
+          "diagram_type": "workflow"
+        }
+      ],
+      "sources": [
+        {
+          "path": "analyze_user_stories/src/messaging/batch_runner.py",
+          "line": 57,
+          "end_line": 178,
+          "label": "callback REBUILD_GRAPH"
+        },
+        {
+          "path": "analyze_user_stories/src/services/graph_batch_service.py",
+          "line": 102,
+          "end_line": 372,
+          "label": "rebuild_workspace"
+        }
+      ]
+    },
+    {
+      "id": "analyzedb",
+      "type": "database",
+      "label": "MySQL analyze_us",
+      "sublabel": "analyze_story_results",
+      "sources": [
+        {
+          "path": "analyze_user_stories/constant.py",
+          "line": 10,
+          "end_line": 21,
+          "label": "DATABASE_URL"
+        },
+        {
+          "path": "analyze_user_stories/src/services/analyze_persistence_service.py",
+          "line": 9,
+          "end_line": 48,
+          "label": "save_result"
+        }
+      ]
+    },
+    {
+      "id": "neo4j",
+      "type": "database",
+      "label": "Neo4j",
+      "sublabel": "Term · UserStory · cạnh SVO",
+      "sources": [
+        {
+          "path": "analyze_user_stories/src/services/neo4j_service.py",
+          "line": 16,
+          "end_line": 99,
+          "label": "save_svo"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/graph/impl/GraphServiceImpl.java",
+          "line": 118,
+          "end_line": 160,
+          "label": "BE đọc graph"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-fe",
+      "from": "user",
+      "to": "fe",
+      "label": "thao tác UI"
+    },
+    {
+      "id": "fe-keycloak",
+      "from": "fe",
+      "to": "keycloak",
+      "label": "đăng nhập OIDC",
+      "variant": "security"
+    },
+    {
+      "id": "fe-be",
+      "from": "fe",
+      "to": "be",
+      "label": "REST + GraphQL (JWT)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "be-keycloak",
+      "from": "be",
+      "to": "keycloak",
+      "label": "xác thực JWT",
+      "variant": "security"
+    },
+    {
+      "id": "be-mysql",
+      "from": "be",
+      "to": "mysql",
+      "label": "JPA ghi / đọc"
+    },
+    {
+      "id": "be-rabbit",
+      "from": "be",
+      "to": "rabbit",
+      "label": "created · moved · rebuild",
+      "variant": "dashed"
+    },
+    {
+      "id": "rabbit-consumer",
+      "from": "rabbit",
+      "to": "consumer",
+      "label": "userstory.*",
+      "variant": "dashed"
+    },
+    {
+      "id": "rabbit-batch",
+      "from": "rabbit",
+      "to": "batch",
+      "label": "graph.rebuild",
+      "variant": "dashed"
+    },
+    {
+      "id": "consumer-analyzedb",
+      "from": "consumer",
+      "to": "analyzedb",
+      "label": "lưu SVO"
+    },
+    {
+      "id": "consumer-neo4j",
+      "from": "consumer",
+      "to": "neo4j",
+      "label": "MERGE SVO (REALTIME)"
+    },
+    {
+      "id": "batch-analyzedb",
+      "from": "batch",
+      "to": "analyzedb",
+      "label": "đọc SVO workspace"
+    },
+    {
+      "id": "batch-mysql",
+      "from": "batch",
+      "to": "mysql",
+      "label": "đọc user_story (replica)"
+    },
+    {
+      "id": "batch-neo4j",
+      "from": "batch",
+      "to": "neo4j",
+      "label": "dựng lại graph (BATCH)"
+    },
+    {
+      "id": "batch-rabbit",
+      "from": "batch",
+      "to": "rabbit",
+      "label": "job-status · candidates",
+      "variant": "dashed"
+    },
+    {
+      "id": "be-neo4j",
+      "from": "be",
+      "to": "neo4j",
+      "label": "Cypher đọc graph"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Đường chính",
+      "items": [
+        "FE chỉ nói chuyện với Spring API; không gọi trực tiếp Python",
+        "Spring ghi MySQL rồi mới publish event sau khi commit",
+        "Python làm việc bất đồng bộ qua RabbitMQ, ghi vào Neo4j và MySQL analyze_us"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Hai luồng Python",
+      "items": [
+        "consumer: từng story khi được tạo / di chuyển sprint",
+        "batch_runner: khi admin bấm Rebuild graph, dựng lại cả workspace và tìm story trùng"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Không nằm trên đường e2e",
+      "items": [
+        "FastAPI main:app (/analyze, /learn, /debug) không được BE hay FE gọi",
+        "Socket.IO của BE chỉ đẩy notification, không liên quan graph/recommendation"
+      ]
+    }
+  ]
+}

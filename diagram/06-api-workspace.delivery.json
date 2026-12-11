@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5fcc9ec2-7dd5-419d-8edf-2b7ea80bbad5",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\project_taskflow\\taskflow\\diagram\\06-api-workspace.json",
+  "output": "D:\\project_taskflow\\taskflow\\diagram\\06-api-workspace.html",
+  "specification": {
+    "sha256": "f733c113a4010acdc7e75978c480c8eb251e2c4d32a1c136427ac218176d3b6e",
+    "bytes": 9014
+  },
+  "artifact": {
+    "sha256": "8dc08d117d75e437d29039faf7cc2b14fdffebea99f6348df6da4f3add6304b5",
+    "bytes": 956434
+  }
+}

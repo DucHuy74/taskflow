@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "aa30ec49-b6ab-4d0d-b819-1293a8938924",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\project_taskflow\\taskflow\\diagram\\08-api-role-acl.json",
+  "output": "D:\\project_taskflow\\taskflow\\diagram\\08-api-role-acl.html",
+  "specification": {
+    "sha256": "3df3c7e9b932c26eb662aaa96285a04fa6f19a332d91a83397762797dc3e3bd2",
+    "bytes": 6218
+  },
+  "artifact": {
+    "sha256": "b7e83b9abe6ed9c91d0bb6db2ad91e0df76a5ea3c29a6baf793a1446f000b588",
+    "bytes": 944677
+  }
+}

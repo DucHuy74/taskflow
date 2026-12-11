@@ -1,0 +1,413 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Rebuild graph → batch Python → recommendation story trùng",
+    "locale": "vi",
+    "output": "diagram/03-rebuild-recommendation.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "repository": {
+      "url": "https://github.com/DucHuy74/taskflow.git",
+      "provider": "github",
+      "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf"
+    }
+  },
+  "participants": [
+    {
+      "id": "fe",
+      "type": "frontend",
+      "label": "React web",
+      "sublabel": "Graph / Review page",
+      "sources": [
+        {
+          "path": "fe_web/react-web/src/pages/WorkspaceGraphPage.tsx",
+          "line": 42,
+          "end_line": 90,
+          "label": "rebuild + poll 2s"
+        },
+        {
+          "path": "fe_web/react-web/src/pages/RecommendationReviewPage.tsx",
+          "line": 39,
+          "end_line": 60,
+          "label": "review + decide"
+        }
+      ]
+    },
+    {
+      "id": "be",
+      "type": "backend",
+      "label": "Spring API",
+      "sublabel": "REST · GraphQL · listener",
+      "explanation": "Cùng một process Spring: WorkspaceAppServiceImpl tạo job và publish REBUILD_GRAPH; RecommendationEventConsumer (@RabbitListener) nhận kết quả; GraphQueryResolver/GraphServiceImpl đọc Neo4j; RecommendationAppServiceImpl phục vụ màn review.",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/workspace/impl/WorkspaceAppServiceImpl.java",
+          "line": 276,
+          "end_line": 298,
+          "label": "triggerRebuildGraph"
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/event/RecommendationEventConsumer.java",
+          "line": 33,
+          "end_line": 172,
+          "label": "onStatus / onCandidates"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/recommendation/impl/RecommendationAppServiceImpl.java",
+          "line": 88,
+          "end_line": 172,
+          "label": "decide / latestJob"
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL nckh",
+      "sublabel": "job · recommendation",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/db/migration/V2__create_recommendation_workflow.sql",
+          "label": "bảng recommendation"
+        },
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/application.yml",
+          "line": 21,
+          "end_line": 28,
+          "label": "primary / replica"
+        }
+      ]
+    },
+    {
+      "id": "rabbit",
+      "type": "messagebus",
+      "label": "RabbitMQ",
+      "sublabel": "userstory.exchange",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/config/rmq/RabbitConfig.java",
+          "line": 11,
+          "end_line": 77,
+          "label": "queues + DLQ"
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/event/GraphEventPublisher.java",
+          "line": 17,
+          "end_line": 40,
+          "label": "REBUILD_GRAPH v2"
+        }
+      ]
+    },
+    {
+      "id": "batch",
+      "type": "backend",
+      "label": "batch_runner",
+      "sublabel": "Python · rebuild",
+      "href": "04-pipeline-rebuild.html",
+      "sources": [
+        {
+          "path": "analyze_user_stories/src/messaging/batch_runner.py",
+          "line": 29,
+          "end_line": 44,
+          "label": "publish_event v2"
+        },
+        {
+          "path": "analyze_user_stories/src/messaging/batch_runner.py",
+          "line": 57,
+          "end_line": 184,
+          "label": "callback"
+        },
+        {
+          "path": "analyze_user_stories/src/services/graph_batch_service.py",
+          "line": 102,
+          "end_line": 372,
+          "label": "rebuild_workspace"
+        }
+      ]
+    },
+    {
+      "id": "analyzedb",
+      "type": "database",
+      "label": "MySQL analyze_us",
+      "sublabel": "analyze_story_results",
+      "sources": [
+        {
+          "path": "analyze_user_stories/src/services/graph_batch_service.py",
+          "line": 110,
+          "end_line": 118,
+          "label": "đọc SVO workspace"
+        }
+      ]
+    },
+    {
+      "id": "neo4j",
+      "type": "database",
+      "label": "Neo4j",
+      "sublabel": "graph workspace",
+      "sources": [
+        {
+          "path": "analyze_user_stories/src/services/neo4j_service.py",
+          "line": 245,
+          "end_line": 354,
+          "label": "clear / save / load"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/graph/impl/GraphServiceImpl.java",
+          "line": 118,
+          "end_line": 200,
+          "label": "BE đọc graph"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 300,
+      "label": "A. Kích hoạt"
+    },
+    {
+      "from": 310,
+      "to": 640,
+      "label": "B. Python dựng lại graph"
+    },
+    {
+      "from": 650,
+      "to": 845,
+      "label": "C. Spring nhận kết quả"
+    },
+    {
+      "from": 855,
+      "to": 1130,
+      "label": "D. FE theo dõi & review"
+    }
+  ],
+  "messages": [
+    {
+      "id": "rb-req",
+      "from": "fe",
+      "to": "be",
+      "y": 170,
+      "label": "POST /workspace/{id}/rebuild-graph",
+      "variant": "emphasis",
+      "note": "cần quyền WORKSPACE_ADMINISTER"
+    },
+    {
+      "id": "rb-job",
+      "from": "be",
+      "to": "mysql",
+      "y": 220,
+      "label": "lưu recommendation_job QUEUED"
+    },
+    {
+      "id": "rb-pub",
+      "from": "be",
+      "to": "rabbit",
+      "y": 250,
+      "label": "REBUILD_GRAPH v2 (graph.rebuild)",
+      "variant": "dashed",
+      "note": "payload workspaceId, jobId, sourceRevision"
+    },
+    {
+      "id": "rb-resp",
+      "from": "be",
+      "to": "fe",
+      "y": 290,
+      "label": "200 { jobId, QUEUED }",
+      "variant": "return"
+    },
+    {
+      "id": "bt-deliver",
+      "from": "rabbit",
+      "to": "batch",
+      "y": 330,
+      "label": "graph.rebuild.queue",
+      "variant": "dashed",
+      "note": "prefetch 1"
+    },
+    {
+      "id": "bt-running",
+      "from": "batch",
+      "to": "rabbit",
+      "y": 375,
+      "label": "JOB_STATUS RUNNING · LOADING 5%",
+      "variant": "dashed"
+    },
+    {
+      "id": "bt-load",
+      "from": "batch",
+      "to": "analyzedb",
+      "y": 405,
+      "label": "đọc toàn bộ SVO workspace",
+      "note": "dưới 3 SVO → SUCCEEDED, 0 candidate"
+    },
+    {
+      "id": "bt-replica",
+      "from": "batch",
+      "to": "mysql",
+      "y": 455,
+      "label": "đọc user_story (replica)",
+      "note": "sprint/backlog hiện tại + text story"
+    },
+    {
+      "id": "bt-graph",
+      "from": "batch",
+      "to": "neo4j",
+      "y": 505,
+      "label": "xoá & ghi lại SVO, SIMILAR, ASSOCIATED",
+      "emphasis": true,
+      "note": "exclusive lock workspace; chi tiết ở diagram 04"
+    },
+    {
+      "id": "bt-score",
+      "from": "batch",
+      "to": "neo4j",
+      "y": 560,
+      "label": "lưu priority + cặp story trùng"
+    },
+    {
+      "id": "bt-cand",
+      "from": "batch",
+      "to": "rabbit",
+      "y": 590,
+      "label": "RECOMMENDATION_CANDIDATES (chunk 50)",
+      "variant": "dashed"
+    },
+    {
+      "id": "bt-done",
+      "from": "batch",
+      "to": "rabbit",
+      "y": 620,
+      "label": "JOB_STATUS SUCCEEDED (hoặc FAILED)",
+      "variant": "dashed"
+    },
+    {
+      "id": "sp-status",
+      "from": "rabbit",
+      "to": "be",
+      "y": 670,
+      "label": "job-status.spring.queue",
+      "variant": "dashed",
+      "note": "chỉ nhận v2; eventId đã thấy thì bỏ qua"
+    },
+    {
+      "id": "sp-cand",
+      "from": "rabbit",
+      "to": "be",
+      "y": 730,
+      "label": "candidates.spring.queue",
+      "variant": "dashed"
+    },
+    {
+      "id": "sp-save",
+      "from": "be",
+      "to": "mysql",
+      "y": 760,
+      "label": "upsert Recommendation OPEN + chunk",
+      "emphasis": true,
+      "note": "đủ chunk: OPEN cũ → STALE, job SUCCEEDED 100%"
+    },
+    {
+      "id": "fe-poll",
+      "from": "fe",
+      "to": "be",
+      "y": 870,
+      "label": "GET /recommendation-jobs/latest",
+      "note": "poll 2s đến khi hết QUEUED/RUNNING"
+    },
+    {
+      "id": "fe-poll-resp",
+      "from": "be",
+      "to": "fe",
+      "y": 925,
+      "label": "status · stage · progress",
+      "variant": "return"
+    },
+    {
+      "id": "fe-graph",
+      "from": "fe",
+      "to": "be",
+      "y": 955,
+      "label": "GraphQL workspaceGraph",
+      "variant": "emphasis"
+    },
+    {
+      "id": "be-cypher",
+      "from": "be",
+      "to": "neo4j",
+      "y": 985,
+      "label": "Cypher: Term, PERFORM/TARGET, SIMILAR, ASSOCIATED"
+    },
+    {
+      "id": "fe-graph-resp",
+      "from": "be",
+      "to": "fe",
+      "y": 1015,
+      "label": "nodes + edges",
+      "variant": "return"
+    },
+    {
+      "id": "fe-decide",
+      "from": "fe",
+      "to": "be",
+      "y": 1045,
+      "label": "POST /recommendations/{id}/decision",
+      "note": "MERGE · KEEP_SEPARATE · DEFER"
+    },
+    {
+      "id": "be-decide",
+      "from": "be",
+      "to": "mysql",
+      "y": 1095,
+      "label": "đổi status + lưu decision",
+      "note": "chỉ đổi trạng thái, không gộp story"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "be",
+      "from": 165,
+      "to": 295,
+      "type": "backend"
+    },
+    {
+      "participant": "batch",
+      "from": 325,
+      "to": 625,
+      "type": "backend"
+    },
+    {
+      "participant": "be",
+      "from": 665,
+      "to": 805,
+      "type": "backend"
+    },
+    {
+      "participant": "be",
+      "from": 865,
+      "to": 1120,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Hợp đồng sự kiện",
+      "items": [
+        "Spring → Python: REBUILD_GRAPH v2 trên graph.rebuild",
+        "Python → Spring: RECOMMENDATION_JOB_STATUS và RECOMMENDATION_CANDIDATES v2, mỗi chunk tối đa 50 cặp",
+        "Spring đối chiếu jobId + workspaceId, ghi receipt theo eventId để xử lý trùng"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Thứ tự & lỗi",
+      "items": [
+        "Status và candidates đi hai queue khác nhau: job chỉ SUCCEEDED khi receivedChunks = chunkCount",
+        "Python lỗi → JOB_STATUS FAILED + nack không requeue; Spring lỗi → message vào DLQ recommendation.dlx",
+        "Graph cũ chỉ bị xoá sau khi đã tính xong SVO/rule, nên lỗi tính toán không làm mất graph"
+      ]
+    }
+  ]
+}

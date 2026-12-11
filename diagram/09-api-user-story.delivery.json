@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f0a69283-bd39-48c6-b0f2-23e031f6c236",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\project_taskflow\\taskflow\\diagram\\09-api-user-story.json",
+  "output": "D:\\project_taskflow\\taskflow\\diagram\\09-api-user-story.html",
+  "specification": {
+    "sha256": "050a8a2b80b759bb164f779714c1ab600efc80d469c689fdb2c164354787314a",
+    "bytes": 7044
+  },
+  "artifact": {
+    "sha256": "84b2d5388098074d64e09fdd1c25ddf03cce20b27ea1204feb2db1e770bfbe9f",
+    "bytes": 948309
+  }
+}

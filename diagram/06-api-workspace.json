@@ -1,0 +1,361 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "API 2/7 · Workspace (/workspace)",
+    "locale": "vi",
+    "output": "diagram/06-api-workspace.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "repository": {
+      "url": "https://github.com/DucHuy74/taskflow.git",
+      "provider": "github",
+      "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf"
+    }
+  },
+  "participants": [
+    {
+      "id": "fe",
+      "type": "frontend",
+      "label": "React web",
+      "sublabel": "workspaceService.ts",
+      "sources": [
+        {
+          "path": "fe_web/react-web/src/services/workspaceService.ts",
+          "label": "gọi /workspace"
+        }
+      ]
+    },
+    {
+      "id": "be",
+      "type": "backend",
+      "label": "Workspace API",
+      "sublabel": "controller + service",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-controller/src/main/java/com/xxxx/ddd/controller/http/WorkspaceController.java",
+          "line": 23,
+          "end_line": 104,
+          "label": "WorkspaceController"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/workspace/impl/WorkspaceAppServiceImpl.java",
+          "line": 69,
+          "end_line": 298,
+          "label": "WorkspaceAppServiceImpl"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "WorkspaceAccess",
+      "sublabel": "role + grant",
+      "explanation": "require(workspaceId, permission): lấy Profile hiện tại, tìm WorkspaceMember; nếu không phải member thì suy ra role ngầm từ mức truy cập workspace (OPEN → MEMBER, LIMITED → VIEWER, PRIVATE → từ chối). Sau đó so permission của role (hoặc ma trận mặc định) cùng các ResourceGrant; không đạt → NO_PERMISSION.",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/access/impl/WorkspaceAccessServiceImpl.java",
+          "line": 49,
+          "end_line": 150,
+          "label": "require / decide"
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL nckh",
+      "sublabel": "primary",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/application.yml",
+          "line": 21,
+          "end_line": 28,
+          "label": "datasource"
+        }
+      ]
+    },
+    {
+      "id": "socket",
+      "type": "messagebus",
+      "label": "Socket.IO",
+      "sublabel": "event notification",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/notification/impl/NotificationAppServiceImpl.java",
+          "line": 30,
+          "end_line": 55,
+          "label": "notifyUser"
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/ws/SocketService.java",
+          "line": 74,
+          "end_line": 88,
+          "label": "isOnline / send"
+        }
+      ]
+    },
+    {
+      "id": "jobrunr",
+      "type": "external",
+      "label": "JobRunr + SMTP",
+      "sublabel": "email mời",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/async/BackgroundJobService.java",
+          "line": 15,
+          "end_line": 28,
+          "label": "enqueue"
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/async/EmailService.java",
+          "line": 17,
+          "end_line": 30,
+          "label": "JavaMailSender"
+        }
+      ]
+    },
+    {
+      "id": "rabbit",
+      "type": "messagebus",
+      "label": "RabbitMQ",
+      "sublabel": "graph.rebuild",
+      "href": "03-rebuild-recommendation.html",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/event/GraphEventPublisher.java",
+          "line": 17,
+          "end_line": 40,
+          "label": "REBUILD_GRAPH v2"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 152,
+      "label": "A. Tạo workspace",
+      "to": 294
+    },
+    {
+      "from": 306,
+      "label": "B. Đọc",
+      "to": 530
+    },
+    {
+      "from": 542,
+      "label": "C. Sửa / xoá",
+      "to": 781
+    },
+    {
+      "from": 792,
+      "label": "D. Mời thành viên",
+      "to": 1064
+    },
+    {
+      "from": 1076,
+      "label": "E. Rebuild graph",
+      "to": 1235
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "fe",
+      "to": "be",
+      "y": 170,
+      "label": "POST /workspace",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m2",
+      "from": "be",
+      "to": "mysql",
+      "y": 202,
+      "label": "lưu Workspace + Backlog",
+      "note": "seed role ADMIN, MEMBER, VIEWER; người tạo là ADMIN"
+    },
+    {
+      "id": "m3",
+      "from": "be",
+      "to": "fe",
+      "y": 280,
+      "label": "200 WorkspaceResponse",
+      "variant": "return"
+    },
+    {
+      "id": "m4",
+      "from": "fe",
+      "to": "be",
+      "y": 324,
+      "label": "GET /workspace"
+    },
+    {
+      "id": "m5",
+      "from": "be",
+      "to": "mysql",
+      "y": 356,
+      "label": "workspace mà user là member",
+      "note": "không kiểm permission, chỉ lọc theo member"
+    },
+    {
+      "id": "m6",
+      "from": "fe",
+      "to": "be",
+      "y": 422,
+      "label": "GET /workspace/{id} · /{id}/members"
+    },
+    {
+      "id": "m7",
+      "from": "be",
+      "to": "access",
+      "y": 454,
+      "label": "require(WORKSPACE_BROWSE | MEMBER_VIEW)",
+      "variant": "security",
+      "note": "đọc member + grant từ MySQL"
+    },
+    {
+      "id": "m8",
+      "from": "be",
+      "to": "mysql",
+      "y": 516,
+      "label": "workspace / danh sách member"
+    },
+    {
+      "id": "m9",
+      "from": "fe",
+      "to": "be",
+      "y": 560,
+      "label": "PUT /workspace/{id}"
+    },
+    {
+      "id": "m10",
+      "from": "be",
+      "to": "access",
+      "y": 592,
+      "label": "require(WORKSPACE_ADMINISTER)",
+      "variant": "security"
+    },
+    {
+      "id": "m11",
+      "from": "be",
+      "to": "mysql",
+      "y": 624,
+      "label": "cập nhật name, type, access"
+    },
+    {
+      "id": "m12",
+      "from": "fe",
+      "to": "be",
+      "y": 656,
+      "label": "DELETE /workspace/{id}"
+    },
+    {
+      "id": "m13",
+      "from": "be",
+      "to": "access",
+      "y": 688,
+      "label": "require(WORKSPACE_DELETE)",
+      "variant": "security"
+    },
+    {
+      "id": "m14",
+      "from": "be",
+      "to": "mysql",
+      "y": 720,
+      "label": "xoá workspace",
+      "note": "không báo Python: dữ liệu Neo4j / analyze_us vẫn còn"
+    },
+    {
+      "id": "m15",
+      "from": "fe",
+      "to": "be",
+      "y": 810,
+      "label": "POST /workspace/{id}/invitations",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m16",
+      "from": "be",
+      "to": "access",
+      "y": 842,
+      "label": "require(MEMBER_INVITE)",
+      "variant": "security"
+    },
+    {
+      "id": "m17",
+      "from": "be",
+      "to": "mysql",
+      "y": 874,
+      "label": "lưu invitation PENDING",
+      "note": "chặn tự mời, trùng, role ADMIN; hết hạn 3 ngày"
+    },
+    {
+      "id": "m18",
+      "from": "be",
+      "to": "mysql",
+      "y": 952,
+      "label": "lưu Notification WORKSPACE_INVITE"
+    },
+    {
+      "id": "m19",
+      "from": "be",
+      "to": "socket",
+      "y": 984,
+      "label": "emit notification (nếu online)",
+      "variant": "dashed",
+      "note": "gửi ngay trong transaction, trước commit"
+    },
+    {
+      "id": "m20",
+      "from": "be",
+      "to": "jobrunr",
+      "y": 1050,
+      "label": "sau commit: enqueue email mời",
+      "variant": "dashed"
+    },
+    {
+      "id": "m21",
+      "from": "fe",
+      "to": "be",
+      "y": 1094,
+      "label": "POST /workspace/{id}/rebuild-graph",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m22",
+      "from": "be",
+      "to": "access",
+      "y": 1126,
+      "label": "require(WORKSPACE_ADMINISTER)",
+      "variant": "security"
+    },
+    {
+      "id": "m23",
+      "from": "be",
+      "to": "mysql",
+      "y": 1158,
+      "label": "lưu recommendation_job QUEUED"
+    },
+    {
+      "id": "m24",
+      "from": "be",
+      "to": "rabbit",
+      "y": 1190,
+      "label": "REBUILD_GRAPH v2",
+      "variant": "dashed",
+      "note": "chi tiết ở diagram 03"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Cần lưu ý",
+      "items": [
+        "Notification được đẩy qua socket trước khi transaction commit; nếu rollback, client đã nhận thông báo không tồn tại",
+        "Web client không kết nối Socket.IO; NotificationBell poll GET /notifications/unread mỗi 30 giây",
+        "Xoá workspace không dọn dữ liệu bên Python (Neo4j, analyze_story_results)"
+      ]
+    }
+  ]
+}

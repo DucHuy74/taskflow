@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2b3d29a1-66e6-448b-8665-5decc7e68d22",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\project_taskflow\\taskflow\\diagram\\11-api-recommendation-graphql.json",
+  "output": "D:\\project_taskflow\\taskflow\\diagram\\11-api-recommendation-graphql.html",
+  "specification": {
+    "sha256": "216b8a3fff2a8f2b118c32650ead111c656f37483efd2771a988ad34693f43c1",
+    "bytes": 6992
+  },
+  "artifact": {
+    "sha256": "127e593bf57440bb2309aadebb51d24b9f1c3060834f79d8f0fb2f45a6fe5c44",
+    "bytes": 945970
+  }
+}

@@ -213,6 +213,18 @@ npx playwright test  # Run end-to-end tests
 6. The client requests the graph through GraphQL and renders only the subject, action, and object terms as a 3D force-directed graph. See [`fe_web/react-web/docs/story_graph_3d.md`](fe_web/react-web/docs/story_graph_3d.md).
 7. Reviewers inspect evidence and record a merge-review, keep-separate, or defer decision; TaskFlow does not mutate stories automatically.
 
+### Realtime story analysis
+
+![Sequence: creating a story or starting/completing a sprint triggers SVO analysis](docs/images/story-realtime-flow.svg)
+
+Creating a story returns as soon as it is stored in MySQL. After the commit, Spring publishes `USER_STORY_CREATED` to RabbitMQ. The realtime worker (`python -m src.messaging.consumer`) skips stories it has already analyzed, parses the sentence into subject–verb–object terms (standard → generic → word2vec fallback), stores the result in the `analyze_us` database, and merges the terms into Neo4j with `source=REALTIME`. Starting or completing a sprint publishes one `USER_STORY_MOVED` per affected story, and the worker updates that story's sprint/backlog context in both stores.
+
+### Graph rebuild and duplicate recommendations
+
+![Sequence: rebuild graph job, batch worker, recommendation events, and review](docs/images/rebuild-recommendation-flow.svg)
+
+**Rebuild graph** saves a `QUEUED` job and publishes `REBUILD_GRAPH v2`. The batch worker (`python -m src.messaging.batch_runner`) holds an exclusive per-workspace lock while it computes similarity and association rules, rewrites the workspace graph, and scores candidate duplicate pairs. It reports progress on `recommendation.job-status` and sends candidates in chunks of 50 on `recommendation.candidates`. Spring marks the job `SUCCEEDED` only after every chunk has arrived, and the client polls the latest job every 2 seconds before refreshing the graph through GraphQL.
+
 ## Testing
 
 Run checks close to the code you changed:
@@ -236,6 +248,7 @@ End-to-end tests in `fe_web/react-web/tests/e2e` mock the API, so they only need
 ## Documentation
 
 - [Architecture diagram](docs/architecture-overview.html)
+- Sequence diagrams: [realtime story analysis](docs/images/story-realtime-flow.svg) and [graph rebuild and recommendations](docs/images/rebuild-recommendation-flow.svg)
 - [3D story graph: data flow, GraphQL contract, interactions, and reuse guide](fe_web/react-web/docs/story_graph_3d.md)
 - [Screenshots of every page in light and dark theme](fe_web/react-web/docs/img)
 

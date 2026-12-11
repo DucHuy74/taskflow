@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "09a6650d-9983-4bb1-ac30-dfc590452bf0",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.json",
+  "output": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+  "specification": {
+    "sha256": "41adc8aca13603249f63c8775329d1fe98452311ea9a890c6d279ae6d0376dd6",
+    "bytes": 8286
+  },
+  "artifact": {
+    "sha256": "6677c5c806785a767a398d33c98787a8dd0591dcf268284c2cf59a93c2d4190a",
+    "bytes": 947395
+  }
+}

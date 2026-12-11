@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "API 4/7 · Role, quyền & ACL (/workspace/{id}/…)",
+    "locale": "vi",
+    "output": "diagram/08-api-role-acl.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "repository": {
+      "url": "https://github.com/DucHuy74/taskflow.git",
+      "provider": "github",
+      "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf"
+    }
+  },
+  "participants": [
+    {
+      "id": "fe",
+      "type": "frontend",
+      "label": "React web",
+      "sublabel": "Workspace settings",
+      "sources": [
+        {
+          "path": "fe_web/react-web/src/services/workspaceRoleService.ts",
+          "label": "role / grant API"
+        }
+      ]
+    },
+    {
+      "id": "be",
+      "type": "backend",
+      "label": "WorkspaceRole API",
+      "sublabel": "controller + service",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-controller/src/main/java/com/xxxx/ddd/controller/http/WorkspaceRoleController.java",
+          "line": 21,
+          "end_line": 99,
+          "label": "WorkspaceRoleController"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/role/impl/WorkspaceRoleAppServiceImpl.java",
+          "line": 50,
+          "end_line": 183,
+          "label": "WorkspaceRoleAppServiceImpl"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "WorkspaceAccess",
+      "sublabel": "require(permission)",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/access/impl/WorkspaceAccessServiceImpl.java",
+          "line": 97,
+          "end_line": 159,
+          "label": "decide + effective permissions"
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL nckh",
+      "sublabel": "role · member · resource_grant",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/db/migration/V3__add_recommendation_permissions.sql",
+          "label": "permission migration"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 152,
+      "label": "A. Xem quyền",
+      "to": 413
+    },
+    {
+      "from": 424,
+      "label": "B. Sửa role",
+      "to": 681
+    },
+    {
+      "from": 692,
+      "label": "C. Resource grant (ACL)",
+      "to": 1049
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "fe",
+      "to": "be",
+      "y": 170,
+      "label": "GET /permission-matrix"
+    },
+    {
+      "id": "m2",
+      "from": "be",
+      "to": "access",
+      "y": 202,
+      "label": "require(WORKSPACE_BROWSE)",
+      "variant": "security"
+    },
+    {
+      "id": "m3",
+      "from": "be",
+      "to": "mysql",
+      "y": 234,
+      "label": "các WorkspaceRole của workspace",
+      "note": "role chưa có permission → ma trận mặc định"
+    },
+    {
+      "id": "m4",
+      "from": "fe",
+      "to": "be",
+      "y": 300,
+      "label": "GET /my-access"
+    },
+    {
+      "id": "m5",
+      "from": "be",
+      "to": "access",
+      "y": 332,
+      "label": "require(WORKSPACE_BROWSE)",
+      "variant": "security"
+    },
+    {
+      "id": "m6",
+      "from": "be",
+      "to": "mysql",
+      "y": 364,
+      "label": "grant áp dụng cho tôi",
+      "note": "trả role + permission hiệu lực + grant"
+    },
+    {
+      "id": "m7",
+      "from": "fe",
+      "to": "be",
+      "y": 442,
+      "label": "PUT /roles/{roleName}/permissions",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m8",
+      "from": "be",
+      "to": "access",
+      "y": 474,
+      "label": "require(WORKSPACE_ADMINISTER)",
+      "variant": "security"
+    },
+    {
+      "id": "m9",
+      "from": "be",
+      "to": "mysql",
+      "y": 506,
+      "label": "lưu permission của role",
+      "note": "role ADMIN luôn giữ WORKSPACE_ADMINISTER"
+    },
+    {
+      "id": "m10",
+      "from": "fe",
+      "to": "be",
+      "y": 572,
+      "label": "PUT /members/{userId}/role",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m11",
+      "from": "be",
+      "to": "access",
+      "y": 604,
+      "label": "require(MEMBER_MANAGE)",
+      "variant": "security"
+    },
+    {
+      "id": "m12",
+      "from": "be",
+      "to": "mysql",
+      "y": 636,
+      "label": "đổi role của member",
+      "note": "không được hạ ADMIN cuối cùng"
+    },
+    {
+      "id": "m13",
+      "from": "fe",
+      "to": "be",
+      "y": 710,
+      "label": "GET /grants?resourceType&resourceId"
+    },
+    {
+      "id": "m14",
+      "from": "be",
+      "to": "access",
+      "y": 742,
+      "label": "require(ACL_READ)",
+      "variant": "security"
+    },
+    {
+      "id": "m15",
+      "from": "be",
+      "to": "mysql",
+      "y": 774,
+      "label": "grant theo workspace / tài nguyên"
+    },
+    {
+      "id": "m16",
+      "from": "fe",
+      "to": "be",
+      "y": 806,
+      "label": "POST /grants",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m17",
+      "from": "be",
+      "to": "access",
+      "y": 838,
+      "label": "require(ACL_WRITE)",
+      "variant": "security"
+    },
+    {
+      "id": "m18",
+      "from": "be",
+      "to": "mysql",
+      "y": 870,
+      "label": "lưu ResourceGrant",
+      "note": "principal + permission, effect mặc định ALLOW"
+    },
+    {
+      "id": "m19",
+      "from": "fe",
+      "to": "be",
+      "y": 936,
+      "label": "DELETE /grants/{grantId}"
+    },
+    {
+      "id": "m20",
+      "from": "be",
+      "to": "access",
+      "y": 968,
+      "label": "require(ACL_WRITE)",
+      "variant": "security"
+    },
+    {
+      "id": "m21",
+      "from": "be",
+      "to": "mysql",
+      "y": 1000,
+      "label": "xoá grant",
+      "note": "grant phải thuộc đúng workspace"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Grant được dùng ở đâu",
+      "items": [
+        "WorkspaceAccess gộp grant cấp WORKSPACE với grant cấp SPRINT / USER_STORY khi kiểm quyền trên sprint hoặc story",
+        "Người chưa là member: OPEN → quyền MEMBER, LIMITED → VIEWER, PRIVATE → từ chối"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "sequence",
+  "quality": "showcase",
+  "startedAt": "2026-12-11T02:49:46.162Z",
+  "specification": {
+    "path": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.json",
+    "sha256": "41adc8aca13603249f63c8775329d1fe98452311ea9a890c6d279ae6d0376dd6",
+    "bytes": 8286
+  },
+  "artifact": {
+    "path": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+    "sha256": "6677c5c806785a767a398d33c98787a8dd0591dcf268284c2cf59a93c2d4190a",
+    "bytes": 947395
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "sequence",
+        "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.json",
+        "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\project_taskflow\\taskflow",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "41adc8aca13603249f63c8775329d1fe98452311ea9a890c6d279ae6d0376dd6",
+          "bytes": 8286
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1807,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "sequence",
+        "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.json",
+        "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\project_taskflow\\taskflow",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "0c6db3d4-d8f3-4a58-b0e6-e8615de74a9a",
+        "ok": true,
+        "command": "deliver",
+        "type": "sequence",
+        "input": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.json",
+        "output": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+        "specification": {
+          "sha256": "41adc8aca13603249f63c8775329d1fe98452311ea9a890c6d279ae6d0376dd6",
+          "bytes": 8286
+        },
+        "artifact": {
+          "sha256": "6677c5c806785a767a398d33c98787a8dd0591dcf268284c2cf59a93c2d4190a",
+          "bytes": 947395
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "https://github.com/DucHuy74/taskflow",
+          "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf",
+          "references": 11
+        },
+        "diagnostics": [
+          {
+            "code": "i18n/locale-fallback",
+            "severity": "warning",
+            "message": "meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+            "subject": {
+              "diagramType": "sequence",
+              "path": "/meta/locale"
+            },
+            "evidence": {
+              "locale": "vi",
+              "bundledLocales": [
+                "en",
+                "zh-CN",
+                "zh-TW",
+                "es",
+                "ko",
+                "ar",
+                "ru",
+                "th"
+              ]
+            },
+            "supportedFixes": [
+              "Supply meta.translations for this locale.",
+              "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar, ru, th."
+            ]
+          }
+        ],
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "stderr": "archify: meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English."
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 537,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+        "artifact": {
+          "sha256": "6677c5c806785a767a398d33c98787a8dd0591dcf268284c2cf59a93c2d4190a",
+          "bytes": 947395
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 12,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 6.1764705882352935,
+            "maxBends": 0,
+            "routesOverSuggestedBends": 0,
+            "maxStretch": 1,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 150.2,
+            "minInteriorSegmentPx": null,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": []
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "sequenceColumnSpace": {
+            "measured": true,
+            "columnFit": "spread",
+            "participantCount": 6,
+            "occupiedRight": 1014,
+            "viewBoxLeft": 0,
+            "canvasWidth": 1054,
+            "emptyRightPx": 40,
+            "emptyRightRatio": 0.038,
+            "typicalParticipantWidth": 131,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": null,
+            "requestedTargetMet": null,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "edge",
+              "id": "m3",
+              "from": "fe",
+              "to": "security"
+            },
+            "minimumSourceTextPx": 7,
+            "minimumProjectedTextPx": 6.1764705882352935,
+            "semanticTextCount": 38
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "0c6db3d4-d8f3-4a58-b0e6-e8615de74a9a"
+      }
+    },
+    "browser-check": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 119,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "browser-check",
+        "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "fail",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "0c6db3d4-d8f3-4a58-b0e6-e8615de74a9a",
+        "artifact": {
+          "path": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+          "sha256": "6677c5c806785a767a398d33c98787a8dd0591dcf268284c2cf59a93c2d4190a",
+          "bytes": 947395
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "not-checked",
+          "executable": null
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/evidence-path-conflict",
+            "severity": "error",
+            "message": "browser-check will not replace the existing unowned evidence path \"D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.browser-check.json\".",
+            "subject": {
+              "artifact": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+              "evidencePath": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.browser-check.json"
+            },
+            "evidence": {
+              "reason": {
+                "code": "ownership-artifact-mismatch"
+              }
+            },
+            "supportedFixes": [
+              "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "fail",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "fail",
+          "viewports": []
+        },
+        "readability": {
+          "status": "fail",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "fail",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "05-api-chung-profile.browser-check.json",
+          "files": []
+        },
+        "error": "browser-check will not replace the existing unowned evidence path \"D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.browser-check.json\"."
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/evidence-path-conflict",
+      "severity": "error",
+      "message": "browser-check will not replace the existing unowned evidence path \"D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.browser-check.json\".",
+      "subject": {
+        "artifact": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+        "evidencePath": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.browser-check.json"
+      },
+      "evidence": {
+        "reason": {
+          "code": "ownership-artifact-mismatch"
+        }
+      },
+      "supportedFixes": [
+        "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.finalize.json",
+    "summaryReceipt": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.finalize-summary.json",
+    "browserCheckReceipt": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-12-11T02:49:51.582Z",
+  "durationMs": 5419,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-11T02:30:43.227Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

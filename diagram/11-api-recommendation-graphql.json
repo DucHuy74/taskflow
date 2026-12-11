@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "API 7/7 · Recommendation (/workspaces/{id}/…) + GraphQL workspaceGraph",
+    "locale": "vi",
+    "output": "diagram/11-api-recommendation-graphql.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "repository": {
+      "url": "https://github.com/DucHuy74/taskflow.git",
+      "provider": "github",
+      "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf"
+    }
+  },
+  "participants": [
+    {
+      "id": "fe",
+      "type": "frontend",
+      "label": "React web",
+      "sublabel": "Review / Graph page",
+      "sources": [
+        {
+          "path": "fe_web/react-web/src/services/recommendationService.ts",
+          "line": 40,
+          "end_line": 65,
+          "label": "decision / latest job"
+        },
+        {
+          "path": "fe_web/react-web/src/services/graphService.ts",
+          "line": 55,
+          "end_line": 135,
+          "label": "query workspaceGraph"
+        }
+      ]
+    },
+    {
+      "id": "be",
+      "type": "backend",
+      "label": "Spring API",
+      "sublabel": "REST + GraphQL",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-controller/src/main/java/com/xxxx/ddd/controller/http/RecommendationController.java",
+          "line": 18,
+          "end_line": 63,
+          "label": "RecommendationController"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/recommendation/impl/RecommendationAppServiceImpl.java",
+          "line": 41,
+          "end_line": 172,
+          "label": "list / detail / decide / latestJob"
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/graphql/resolver/GraphQueryResolver.java",
+          "line": 16,
+          "end_line": 48,
+          "label": "GraphQL resolver"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "WorkspaceAccess",
+      "sublabel": "require(permission)",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/access/impl/WorkspaceAccessServiceImpl.java",
+          "line": 49,
+          "end_line": 51,
+          "label": "require"
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL nckh",
+      "sublabel": "recommendation · job · story",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/db/migration/V2__create_recommendation_workflow.sql",
+          "label": "bảng recommendation"
+        }
+      ]
+    },
+    {
+      "id": "neo4j",
+      "type": "database",
+      "label": "Neo4j",
+      "sublabel": "Term · UserStory",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/graph/impl/GraphServiceImpl.java",
+          "line": 60,
+          "end_line": 110,
+          "label": "các câu Cypher"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 152,
+      "label": "A. Hàng đợi review",
+      "to": 373
+    },
+    {
+      "from": 384,
+      "label": "B. Ra quyết định",
+      "to": 717
+    },
+    {
+      "from": 728,
+      "label": "C. Tiến độ job",
+      "to": 853
+    },
+    {
+      "from": 864,
+      "label": "D. GraphQL",
+      "to": 1104
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "fe",
+      "to": "be",
+      "y": 170,
+      "label": "GET /recommendations?status&confidence&cursor&limit"
+    },
+    {
+      "id": "m2",
+      "from": "be",
+      "to": "access",
+      "y": 202,
+      "label": "require(RECOMMENDATION_VIEW)",
+      "variant": "security"
+    },
+    {
+      "id": "m3",
+      "from": "be",
+      "to": "mysql",
+      "y": 234,
+      "label": "findQueue (limit + 1) + đếm OPEN / HIGH / MEDIUM",
+      "note": "kèm text 2 story của mỗi cặp"
+    },
+    {
+      "id": "m4",
+      "from": "fe",
+      "to": "be",
+      "y": 296,
+      "label": "GET /recommendations/{rid}"
+    },
+    {
+      "id": "m5",
+      "from": "be",
+      "to": "mysql",
+      "y": 328,
+      "label": "recommendation + story",
+      "note": "require(RECOMMENDATION_VIEW)"
+    },
+    {
+      "id": "m6",
+      "from": "fe",
+      "to": "be",
+      "y": 402,
+      "label": "POST /recommendations/{rid}/decision",
+      "variant": "emphasis",
+      "note": "header Idempotency-Key; body decision, note, version"
+    },
+    {
+      "id": "m7",
+      "from": "be",
+      "to": "access",
+      "y": 480,
+      "label": "MERGE → RECOMMENDATION_ACCEPT, khác → REVIEW",
+      "variant": "security"
+    },
+    {
+      "id": "m8",
+      "from": "be",
+      "to": "mysql",
+      "y": 512,
+      "label": "tra Idempotency-Key",
+      "note": "trùng key + payload → trả kết quả cũ; khác payload → conflict"
+    },
+    {
+      "id": "m9",
+      "from": "be",
+      "to": "mysql",
+      "y": 602,
+      "label": "status mới + lưu RecommendationDecision",
+      "emphasis": true,
+      "note": "version lệch / không còn OPEN → lỗi conflict"
+    },
+    {
+      "id": "m10",
+      "from": "be",
+      "to": "fe",
+      "y": 668,
+      "label": "ACCEPTED · REJECTED · DEFERRED",
+      "variant": "return",
+      "note": "chỉ đổi trạng thái, không gộp story"
+    },
+    {
+      "id": "m11",
+      "from": "fe",
+      "to": "be",
+      "y": 746,
+      "label": "GET /recommendation-jobs/latest",
+      "note": "poll khi QUEUED / RUNNING"
+    },
+    {
+      "id": "m12",
+      "from": "be",
+      "to": "mysql",
+      "y": 808,
+      "label": "job mới nhất + lần SUCCEEDED gần nhất",
+      "note": "require(RECOMMENDATION_VIEW)"
+    },
+    {
+      "id": "m13",
+      "from": "fe",
+      "to": "be",
+      "y": 882,
+      "label": "POST /graphql workspaceGraph",
+      "variant": "emphasis",
+      "note": "filter sprintId / backlogId / source / minScore"
+    },
+    {
+      "id": "m14",
+      "from": "be",
+      "to": "access",
+      "y": 960,
+      "label": "require(WORKSPACE_BROWSE)",
+      "variant": "security"
+    },
+    {
+      "id": "m15",
+      "from": "be",
+      "to": "mysql",
+      "y": 992,
+      "label": "story id của sprint / backlog",
+      "note": "chỉ khi có filter; rỗng → trả graph rỗng"
+    },
+    {
+      "id": "m16",
+      "from": "be",
+      "to": "neo4j",
+      "y": 1058,
+      "label": "Cypher: PERFORM/TARGET, SIMILAR, ASSOCIATED, Term",
+      "emphasis": true
+    },
+    {
+      "id": "m17",
+      "from": "be",
+      "to": "fe",
+      "y": 1090,
+      "label": "GraphResponse { nodes, edges }",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Nguồn dữ liệu",
+      "items": [
+        "Recommendation được Spring ghi khi nhận RECOMMENDATION_CANDIDATES từ Python (diagram 03)",
+        "Graph được Python ghi vào Neo4j; Spring chỉ đọc qua Neo4jClient"
+      ]
+    }
+  ]
+}

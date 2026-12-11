@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "1eec1295-ee47-48f2-abbd-72dc8ca5fd33",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\project_taskflow\\taskflow\\diagram\\07-api-invitation-notification.json",
+  "output": "D:\\project_taskflow\\taskflow\\diagram\\07-api-invitation-notification.html",
+  "specification": {
+    "sha256": "feb89412b1a450714c08eed9e5bb9d4b22dd485d683ab9cc8049692b31a065b3",
+    "bytes": 6119
+  },
+  "artifact": {
+    "sha256": "c7ff864a6fec5c9a7310c2246549dcef5db0fc27306a4e10e97237c5e08ce6cc",
+    "bytes": 944308
+  }
+}

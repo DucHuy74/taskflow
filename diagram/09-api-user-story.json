@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "API 5/7 · User story (/user-stories)",
+    "locale": "vi",
+    "output": "diagram/09-api-user-story.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "repository": {
+      "url": "https://github.com/DucHuy74/taskflow.git",
+      "provider": "github",
+      "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf"
+    }
+  },
+  "participants": [
+    {
+      "id": "fe",
+      "type": "frontend",
+      "label": "React web",
+      "sublabel": "backlogService.ts",
+      "sources": [
+        {
+          "path": "fe_web/react-web/src/services/backlogService.ts",
+          "line": 10,
+          "end_line": 110,
+          "label": "user story API"
+        }
+      ]
+    },
+    {
+      "id": "be",
+      "type": "backend",
+      "label": "UserStory API",
+      "sublabel": "controller + service",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-controller/src/main/java/com/xxxx/ddd/controller/http/UserStoryController.java",
+          "line": 23,
+          "end_line": 104,
+          "label": "UserStoryController"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/userstory/impl/UserStoryAppServiceImpl.java",
+          "line": 50,
+          "end_line": 189,
+          "label": "UserStoryAppServiceImpl"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "WorkspaceAccess",
+      "sublabel": "require / requireUserStory",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/access/impl/WorkspaceAccessServiceImpl.java",
+          "line": 49,
+          "end_line": 78,
+          "label": "grant workspace / sprint / story"
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL nckh",
+      "sublabel": "bảng user_story",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/db/migration/V5__add_user_story_version.sql",
+          "label": "cột version"
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/persistence/repository/UserStoryInfrasRepositoryImpl.java",
+          "line": 55,
+          "end_line": 57,
+          "label": "deleteById"
+        }
+      ]
+    },
+    {
+      "id": "rabbit",
+      "type": "messagebus",
+      "label": "RabbitMQ",
+      "sublabel": "userstory.created",
+      "href": "02-story-realtime.html",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/event/UserStoryEventPublisher.java",
+          "line": 17,
+          "end_line": 36,
+          "label": "publishCreated"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 152,
+      "label": "A. Tạo",
+      "to": 373
+    },
+    {
+      "from": 384,
+      "label": "B. Đọc",
+      "to": 544
+    },
+    {
+      "from": 556,
+      "label": "C. Sửa nội dung",
+      "to": 753
+    },
+    {
+      "from": 764,
+      "label": "D. Đổi trạng thái",
+      "to": 895
+    },
+    {
+      "from": 906,
+      "label": "E. Xoá",
+      "to": 1049
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "fe",
+      "to": "be",
+      "y": 170,
+      "label": "POST /user-stories/workspace/{id}",
+      "variant": "emphasis",
+      "note": "body là danh sách story"
+    },
+    {
+      "id": "m2",
+      "from": "be",
+      "to": "access",
+      "y": 232,
+      "label": "require(ISSUE_CREATE)",
+      "variant": "security"
+    },
+    {
+      "id": "m3",
+      "from": "be",
+      "to": "mysql",
+      "y": 264,
+      "label": "saveAll: ToDo, vào backlog"
+    },
+    {
+      "id": "m4",
+      "from": "be",
+      "to": "fe",
+      "y": 296,
+      "label": "200 UserStoryResponse[]",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "be",
+      "to": "rabbit",
+      "y": 328,
+      "label": "sau commit: USER_STORY_CREATED",
+      "variant": "dashed",
+      "note": "xử lý tiếp ở diagram 02"
+    },
+    {
+      "id": "m6",
+      "from": "fe",
+      "to": "be",
+      "y": 402,
+      "label": "GET /workspace/{id}/backlog"
+    },
+    {
+      "id": "m7",
+      "from": "be",
+      "to": "access",
+      "y": 434,
+      "label": "require(ISSUE_VIEW)",
+      "variant": "security"
+    },
+    {
+      "id": "m8",
+      "from": "be",
+      "to": "mysql",
+      "y": 466,
+      "label": "story của workspace có sprint = null"
+    },
+    {
+      "id": "m9",
+      "from": "fe",
+      "to": "be",
+      "y": 498,
+      "label": "GET /user-stories/{id}"
+    },
+    {
+      "id": "m10",
+      "from": "be",
+      "to": "access",
+      "y": 530,
+      "label": "requireUserStory(ISSUE_VIEW)",
+      "variant": "security"
+    },
+    {
+      "id": "m11",
+      "from": "fe",
+      "to": "be",
+      "y": 574,
+      "label": "PUT /user-stories/{id} { storyText, version }",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m12",
+      "from": "be",
+      "to": "access",
+      "y": 606,
+      "label": "requireUserStory(ISSUE_EDIT)",
+      "variant": "security"
+    },
+    {
+      "id": "m13",
+      "from": "be",
+      "to": "mysql",
+      "y": 638,
+      "label": "saveAndFlush (optimistic lock)",
+      "emphasis": true,
+      "note": "version lệch → USER_STORY_VERSION_CONFLICT"
+    },
+    {
+      "id": "m14",
+      "from": "be",
+      "to": "fe",
+      "y": 704,
+      "label": "story với version mới",
+      "variant": "return",
+      "note": "không phát event: SVO cũ vẫn nằm trong Neo4j"
+    },
+    {
+      "id": "m15",
+      "from": "fe",
+      "to": "be",
+      "y": 782,
+      "label": "PUT /user-stories/{id}/status"
+    },
+    {
+      "id": "m16",
+      "from": "be",
+      "to": "access",
+      "y": 814,
+      "label": "requireUserStory(ISSUE_TRANSITION)",
+      "variant": "security"
+    },
+    {
+      "id": "m17",
+      "from": "be",
+      "to": "mysql",
+      "y": 846,
+      "label": "status ToDo / InProgress / Done",
+      "note": "chỉ khi story nằm trong sprint InProgress"
+    },
+    {
+      "id": "m18",
+      "from": "fe",
+      "to": "be",
+      "y": 924,
+      "label": "DELETE /user-stories/{id}"
+    },
+    {
+      "id": "m19",
+      "from": "be",
+      "to": "access",
+      "y": 956,
+      "label": "requireUserStory(ISSUE_DELETE)",
+      "variant": "security"
+    },
+    {
+      "id": "m20",
+      "from": "be",
+      "to": "mysql",
+      "y": 988,
+      "label": "deleteById (xoá cứng)",
+      "note": "không phát event: Neo4j / analyze_us không được dọn"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Đồng bộ với phía phân tích",
+      "items": [
+        "Chỉ tạo story mới phát event; sửa nội dung và xoá đều không báo Python",
+        "Rebuild cũng không sửa được: batch dựng graph từ analyze_story_results, tức SVO của text cũ và cả story đã xoá"
+      ]
+    }
+  ]
+}

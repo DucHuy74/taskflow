@@ -1,0 +1,396 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Rebuild graph → Python batch → duplicate-story recommendations",
+    "locale": "en",
+    "output": "diagram/readme/rebuild-recommendation-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/DucHuy74/taskflow.git",
+      "provider": "github",
+      "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf"
+    }
+  },
+  "participants": [
+    {
+      "id": "fe",
+      "type": "frontend",
+      "label": "React web",
+      "sublabel": "Graph / Review page",
+      "sources": [
+        {
+          "path": "fe_web/react-web/src/pages/WorkspaceGraphPage.tsx",
+          "line": 42,
+          "end_line": 90
+        },
+        {
+          "path": "fe_web/react-web/src/pages/RecommendationReviewPage.tsx",
+          "line": 39,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "be",
+      "type": "backend",
+      "label": "Spring API",
+      "sublabel": "REST · GraphQL · listener",
+      "explanation": "One Spring process: WorkspaceAppServiceImpl creates the job and publishes REBUILD_GRAPH; RecommendationEventConsumer (@RabbitListener) receives the results; GraphQueryResolver/GraphServiceImpl read Neo4j; RecommendationAppServiceImpl serves the review screen.",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/workspace/impl/WorkspaceAppServiceImpl.java",
+          "line": 276,
+          "end_line": 298
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/event/RecommendationEventConsumer.java",
+          "line": 33,
+          "end_line": 172
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/recommendation/impl/RecommendationAppServiceImpl.java",
+          "line": 88,
+          "end_line": 172
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL nckh",
+      "sublabel": "job · recommendation",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/db/migration/V2__create_recommendation_workflow.sql"
+        },
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/application.yml",
+          "line": 21,
+          "end_line": 28
+        }
+      ]
+    },
+    {
+      "id": "rabbit",
+      "type": "messagebus",
+      "label": "RabbitMQ",
+      "sublabel": "userstory.exchange",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/config/rmq/RabbitConfig.java",
+          "line": 11,
+          "end_line": 77
+        },
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/event/GraphEventPublisher.java",
+          "line": 17,
+          "end_line": 40
+        }
+      ]
+    },
+    {
+      "id": "batch",
+      "type": "backend",
+      "label": "batch_runner",
+      "sublabel": "Python · rebuild",
+      "sources": [
+        {
+          "path": "analyze_user_stories/src/messaging/batch_runner.py",
+          "line": 29,
+          "end_line": 44
+        },
+        {
+          "path": "analyze_user_stories/src/messaging/batch_runner.py",
+          "line": 57,
+          "end_line": 184
+        },
+        {
+          "path": "analyze_user_stories/src/services/graph_batch_service.py",
+          "line": 102,
+          "end_line": 372
+        }
+      ]
+    },
+    {
+      "id": "analyzedb",
+      "type": "database",
+      "label": "MySQL analyze_us",
+      "sublabel": "analyze_story_results",
+      "sources": [
+        {
+          "path": "analyze_user_stories/src/services/graph_batch_service.py",
+          "line": 110,
+          "end_line": 118
+        }
+      ]
+    },
+    {
+      "id": "neo4j",
+      "type": "database",
+      "label": "Neo4j",
+      "sublabel": "workspace graph",
+      "sources": [
+        {
+          "path": "analyze_user_stories/src/services/neo4j_service.py",
+          "line": 245,
+          "end_line": 354
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/graph/impl/GraphServiceImpl.java",
+          "line": 118,
+          "end_line": 200
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 300,
+      "label": "A. Trigger"
+    },
+    {
+      "from": 310,
+      "to": 640,
+      "label": "B. Python rebuilds the graph"
+    },
+    {
+      "from": 650,
+      "to": 845,
+      "label": "C. Spring receives results"
+    },
+    {
+      "from": 855,
+      "to": 1145,
+      "label": "D. Client tracks and reviews"
+    }
+  ],
+  "messages": [
+    {
+      "id": "rb-req",
+      "from": "fe",
+      "to": "be",
+      "y": 170,
+      "label": "POST /workspace/{id}/rebuild-graph",
+      "variant": "emphasis",
+      "note": "requires WORKSPACE_ADMINISTER"
+    },
+    {
+      "id": "rb-job",
+      "from": "be",
+      "to": "mysql",
+      "y": 220,
+      "label": "save recommendation_job QUEUED"
+    },
+    {
+      "id": "rb-pub",
+      "from": "be",
+      "to": "rabbit",
+      "y": 250,
+      "label": "REBUILD_GRAPH v2 (graph.rebuild)",
+      "variant": "dashed",
+      "note": "payload workspaceId, jobId, sourceRevision"
+    },
+    {
+      "id": "rb-resp",
+      "from": "be",
+      "to": "fe",
+      "y": 290,
+      "label": "200 { jobId, QUEUED }",
+      "variant": "return"
+    },
+    {
+      "id": "bt-deliver",
+      "from": "rabbit",
+      "to": "batch",
+      "y": 330,
+      "label": "graph.rebuild.queue",
+      "variant": "dashed",
+      "note": "prefetch 1"
+    },
+    {
+      "id": "bt-running",
+      "from": "batch",
+      "to": "rabbit",
+      "y": 375,
+      "label": "JOB_STATUS RUNNING · LOADING 5%",
+      "variant": "dashed"
+    },
+    {
+      "id": "bt-load",
+      "from": "batch",
+      "to": "analyzedb",
+      "y": 405,
+      "label": "read all workspace SVO rows",
+      "note": "fewer than 3 SVO → SUCCEEDED, 0 candidates"
+    },
+    {
+      "id": "bt-replica",
+      "from": "batch",
+      "to": "mysql",
+      "y": 455,
+      "label": "read user_story (replica)",
+      "note": "current sprint/backlog + story text"
+    },
+    {
+      "id": "bt-graph",
+      "from": "batch",
+      "to": "neo4j",
+      "y": 505,
+      "label": "clear & rewrite SVO, SIMILAR, ASSOCIATED",
+      "emphasis": true,
+      "note": "exclusive workspace lock"
+    },
+    {
+      "id": "bt-score",
+      "from": "batch",
+      "to": "neo4j",
+      "y": 560,
+      "label": "save priority + duplicate pairs"
+    },
+    {
+      "id": "bt-cand",
+      "from": "batch",
+      "to": "rabbit",
+      "y": 590,
+      "label": "RECOMMENDATION_CANDIDATES (chunks of 50)",
+      "variant": "dashed"
+    },
+    {
+      "id": "bt-done",
+      "from": "batch",
+      "to": "rabbit",
+      "y": 620,
+      "label": "JOB_STATUS SUCCEEDED (or FAILED)",
+      "variant": "dashed"
+    },
+    {
+      "id": "sp-status",
+      "from": "rabbit",
+      "to": "be",
+      "y": 670,
+      "label": "job-status.spring.queue",
+      "variant": "dashed",
+      "note": "v2 only; already-seen eventId is skipped"
+    },
+    {
+      "id": "sp-cand",
+      "from": "rabbit",
+      "to": "be",
+      "y": 730,
+      "label": "candidates.spring.queue",
+      "variant": "dashed"
+    },
+    {
+      "id": "sp-save",
+      "from": "be",
+      "to": "mysql",
+      "y": 760,
+      "label": "upsert OPEN Recommendation + chunk",
+      "emphasis": true,
+      "note": "all chunks in: older OPEN → STALE, job SUCCEEDED 100%"
+    },
+    {
+      "id": "fe-poll",
+      "from": "fe",
+      "to": "be",
+      "y": 870,
+      "label": "GET /recommendation-jobs/latest",
+      "note": "poll every 2 s while QUEUED/RUNNING"
+    },
+    {
+      "id": "fe-poll-resp",
+      "from": "be",
+      "to": "fe",
+      "y": 925,
+      "label": "status · stage · progress",
+      "variant": "return"
+    },
+    {
+      "id": "fe-graph",
+      "from": "fe",
+      "to": "be",
+      "y": 955,
+      "label": "GraphQL workspaceGraph",
+      "variant": "emphasis"
+    },
+    {
+      "id": "be-cypher",
+      "from": "be",
+      "to": "neo4j",
+      "y": 985,
+      "label": "Cypher: Term, PERFORM/TARGET, SIMILAR, ASSOCIATED"
+    },
+    {
+      "id": "fe-graph-resp",
+      "from": "be",
+      "to": "fe",
+      "y": 1015,
+      "label": "nodes + edges",
+      "variant": "return"
+    },
+    {
+      "id": "fe-decide",
+      "from": "fe",
+      "to": "be",
+      "y": 1045,
+      "label": "POST /recommendations/{id}/decision",
+      "note": "MERGE · KEEP_SEPARATE · DEFER"
+    },
+    {
+      "id": "be-decide",
+      "from": "be",
+      "to": "mysql",
+      "y": 1105,
+      "label": "update status + save decision",
+      "note": "status only; stories are never merged automatically"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "be",
+      "from": 165,
+      "to": 295,
+      "type": "backend"
+    },
+    {
+      "participant": "batch",
+      "from": 325,
+      "to": 625,
+      "type": "backend"
+    },
+    {
+      "participant": "be",
+      "from": 665,
+      "to": 805,
+      "type": "backend"
+    },
+    {
+      "participant": "be",
+      "from": 865,
+      "to": 1135,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Event contract",
+      "items": [
+        "Spring → Python: REBUILD_GRAPH v2 on graph.rebuild",
+        "Python → Spring: RECOMMENDATION_JOB_STATUS and RECOMMENDATION_CANDIDATES v2, up to 50 pairs per chunk",
+        "Spring checks jobId + workspaceId and records a receipt per eventId to drop duplicates"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Ordering and failures",
+      "items": [
+        "Status and candidates use separate queues: the job succeeds only when receivedChunks = chunkCount",
+        "Python failure → JOB_STATUS FAILED + nack without requeue; Spring failure → recommendation.dlx dead-letter queue",
+        "The old graph is cleared only after SVO and rules are computed, so a computation error keeps it intact"
+      ]
+    }
+  ]
+}

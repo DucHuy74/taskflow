@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "API 3/7 · Lời mời (/invitations) + Thông báo (/notifications)",
+    "locale": "vi",
+    "output": "diagram/07-api-invitation-notification.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "repository": {
+      "url": "https://github.com/DucHuy74/taskflow.git",
+      "provider": "github",
+      "revision": "fad69781893205240ff56f56e62fefe7a68dc2bf"
+    }
+  },
+  "participants": [
+    {
+      "id": "fe",
+      "type": "frontend",
+      "label": "React web",
+      "sublabel": "người được mời",
+      "sources": [
+        {
+          "path": "fe_web/react-web/src/components/invitations/PendingInvitations.tsx",
+          "line": 22,
+          "end_line": 45,
+          "label": "poll lời mời"
+        },
+        {
+          "path": "fe_web/react-web/src/components/layout/NotificationBell.tsx",
+          "line": 30,
+          "end_line": 40,
+          "label": "poll 30s"
+        }
+      ]
+    },
+    {
+      "id": "be",
+      "type": "backend",
+      "label": "Spring API",
+      "sublabel": "invitation · notification",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-controller/src/main/java/com/xxxx/ddd/controller/http/InvitationController.java",
+          "line": 20,
+          "end_line": 60,
+          "label": "InvitationController"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/invitation/impl/InvitationAppServiceImpl.java",
+          "line": 45,
+          "end_line": 164,
+          "label": "accept / deny / pending"
+        },
+        {
+          "path": "be/nckh/nckh-application/src/main/java/com/xxxx/ddd/application/service/notification/impl/NotificationAppServiceImpl.java",
+          "line": 30,
+          "end_line": 84,
+          "label": "NotificationAppServiceImpl"
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL nckh",
+      "sublabel": "invitation · member · notification",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-start/src/main/resources/application.yml",
+          "line": 21,
+          "end_line": 28,
+          "label": "datasource"
+        }
+      ]
+    },
+    {
+      "id": "socket",
+      "type": "messagebus",
+      "label": "Socket.IO",
+      "sublabel": "tới người mời",
+      "sources": [
+        {
+          "path": "be/nckh/nckh-infrastructure/src/main/java/com/xxxx/ddd/infrastructure/ws/SocketService.java",
+          "line": 28,
+          "end_line": 88,
+          "label": "online map + send"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 152,
+      "label": "A. Xem lời mời",
+      "to": 282
+    },
+    {
+      "from": 294,
+      "label": "B. Chấp nhận",
+      "to": 534
+    },
+    {
+      "from": 546,
+      "label": "C. Từ chối",
+      "to": 672
+    },
+    {
+      "from": 684,
+      "label": "D. Thông báo",
+      "to": 936
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "fe",
+      "to": "be",
+      "y": 170,
+      "label": "GET /invitations/pending"
+    },
+    {
+      "id": "m2",
+      "from": "be",
+      "to": "mysql",
+      "y": 202,
+      "label": "lời mời PENDING của user",
+      "note": "kèm tên workspace + email người mời"
+    },
+    {
+      "id": "m3",
+      "from": "be",
+      "to": "fe",
+      "y": 268,
+      "label": "InvitationResponse[]",
+      "variant": "return"
+    },
+    {
+      "id": "m4",
+      "from": "fe",
+      "to": "be",
+      "y": 312,
+      "label": "POST /invitations/{id}/accept",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m5",
+      "from": "be",
+      "to": "mysql",
+      "y": 344,
+      "label": "kiểm lời mời",
+      "note": "PENDING, chưa hết hạn, đúng người, chưa là member"
+    },
+    {
+      "id": "m6",
+      "from": "be",
+      "to": "mysql",
+      "y": 422,
+      "label": "thêm WorkspaceMember",
+      "emphasis": true,
+      "note": "role theo lời mời; ADMIN bị hạ xuống MEMBER"
+    },
+    {
+      "id": "m7",
+      "from": "be",
+      "to": "mysql",
+      "y": 488,
+      "label": "invitation → ACCEPTED + Notification"
+    },
+    {
+      "id": "m8",
+      "from": "be",
+      "to": "socket",
+      "y": 520,
+      "label": "emit tới người mời (nếu online)",
+      "variant": "dashed"
+    },
+    {
+      "id": "m9",
+      "from": "fe",
+      "to": "be",
+      "y": 564,
+      "label": "POST /invitations/{id}/deny"
+    },
+    {
+      "id": "m10",
+      "from": "be",
+      "to": "mysql",
+      "y": 596,
+      "label": "invitation → REJECTED + Notification",
+      "note": "chỉ kiểm PENDING + đúng người"
+    },
+    {
+      "id": "m11",
+      "from": "be",
+      "to": "socket",
+      "y": 658,
+      "label": "emit INVITATION_DENIED (nếu online)",
+      "variant": "dashed"
+    },
+    {
+      "id": "m12",
+      "from": "fe",
+      "to": "be",
+      "y": 702,
+      "label": "GET /notifications/unread",
+      "note": "web poll mỗi 30 giây"
+    },
+    {
+      "id": "m13",
+      "from": "be",
+      "to": "mysql",
+      "y": 764,
+      "label": "chưa đọc, mới nhất trước"
+    },
+    {
+      "id": "m14",
+      "from": "fe",
+      "to": "be",
+      "y": 796,
+      "label": "PATCH /notifications/{id}/read"
+    },
+    {
+      "id": "m15",
+      "from": "be",
+      "to": "mysql",
+      "y": 828,
+      "label": "read = true",
+      "note": "không phải chủ → NO_PERMISSION"
+    },
+    {
+      "id": "m16",
+      "from": "fe",
+      "to": "be",
+      "y": 890,
+      "label": "PATCH /notifications/read-all"
+    },
+    {
+      "id": "m17",
+      "from": "be",
+      "to": "mysql",
+      "y": 922,
+      "label": "markAllAsReadByUserId"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "slate",
+      "title": "Ghi chú",
+      "items": [
+        "Các API này không qua WorkspaceAccessService; chỉ đối chiếu userId trong token với bản ghi",
+        "Socket.IO nhận diện client qua query ?userId= khi kết nối, không xác thực token"
+      ]
+    }
+  ]
+}

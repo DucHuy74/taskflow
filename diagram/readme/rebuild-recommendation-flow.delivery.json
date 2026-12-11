@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "de8ccb5f-c34e-4e6e-8922-f879ab0f1ec4",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\project_taskflow\\taskflow\\diagram\\readme\\rebuild-recommendation-flow.json",
+  "output": "D:\\project_taskflow\\taskflow\\diagram\\readme\\rebuild-recommendation-flow.html",
+  "specification": {
+    "sha256": "91d72400436664b86acaebd04ed45e3c3eadb7b1dc71a4e17f65bdb60893b0e1",
+    "bytes": 10097
+  },
+  "artifact": {
+    "sha256": "05d67f14f600c771a12cabf369d52b2db2adf67aa746114080d9924e2a0096ea",
+    "bytes": 955678
+  }
+}

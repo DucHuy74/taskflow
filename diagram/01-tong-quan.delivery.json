@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "854300ce-d4e5-4461-9bc2-033e51297fea",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\project_taskflow\\taskflow\\diagram\\01-tong-quan.json",
+  "output": "D:\\project_taskflow\\taskflow\\diagram\\01-tong-quan.html",
+  "specification": {
+    "sha256": "066837876f49f91a1fae8c4d14a48fbdb85a19db5334895cfb4268e87944bd48",
+    "bytes": 11250
+  },
+  "artifact": {
+    "sha256": "3454487d2558d2f8c9c7268786f653866416c3f710136bbe071cf69329f859ba",
+    "bytes": 970270
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.json",
+    "sha256": "41adc8aca13603249f63c8775329d1fe98452311ea9a890c6d279ae6d0376dd6",
+    "bytes": 8286
+  },
+  "artifact": {
+    "path": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+    "sha256": "6677c5c806785a767a398d33c98787a8dd0591dcf268284c2cf59a93c2d4190a",
+    "bytes": 947395
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/evidence-path-conflict",
+      "severity": "error",
+      "message": "browser-check will not replace the existing unowned evidence path \"D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.browser-check.json\".",
+      "subject": {
+        "artifact": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.html",
+        "evidencePath": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.browser-check.json"
+      },
+      "evidence": {
+        "reason": {
+          "code": "ownership-artifact-mismatch"
+        }
+      },
+      "supportedFixes": [
+        "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.finalize.json",
+    "summaryReceipt": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.finalize-summary.json",
+    "browserCheckReceipt": "D:\\project_taskflow\\taskflow\\diagram\\05-api-chung-profile.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-11T02:30:43.227Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5419,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

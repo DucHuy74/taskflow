@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "ebd2a603-abe4-4e86-aa78-4eae26d050b6",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\project_taskflow\\taskflow\\diagram\\10-api-sprint.json",
+  "output": "D:\\project_taskflow\\taskflow\\diagram\\10-api-sprint.html",
+  "specification": {
+    "sha256": "aac18617b033c32af7f6a3c833199007e2348cd94b312828d132acfea2e73cd3",
+    "bytes": 8626
+  },
+  "artifact": {
+    "sha256": "842538d770ab7cee77bb514aa4d1299e0174f77c5d1975cbdd97a00c0f2793f5",
+    "bytes": 953658
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "50f5b3ac-906c-4ec8-b294-486d238f1a29",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\project_taskflow\\taskflow\\diagram\\02-story-realtime.json",
+  "output": "D:\\project_taskflow\\taskflow\\diagram\\02-story-realtime.html",
+  "specification": {
+    "sha256": "fab34d45e84839d0cea85b5d51c2657c9139df3d83aba2c0e56c5d4fc67cc843",
+    "bytes": 9238
+  },
+  "artifact": {
+    "sha256": "699822143cd7732e09a30c79e9f87cc8ff2533f64de8c957f4af02caa2a34e3c",
+    "bytes": 949379
+  }
+}
