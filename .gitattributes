@@ -1,0 +1,9 @@
+# GitHub language statistics only (no effect on code or builds)
+
+# Exported diagrams, docs and build reports
+*.html linguist-detectable=false
+
+# Client code, excluded so the Java backend shows as the primary language
+*.dart linguist-detectable=false
+*.ts   linguist-detectable=false
+*.tsx  linguist-detectable=false
