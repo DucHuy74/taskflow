@@ -30,6 +30,10 @@ public class SprintInfrasRepositoryImpl implements SprintRepository {
         return jpa.save(sprint);
     }
     @Override
+    public Sprint saveAndFlush(Sprint sprint){
+        return jpa.saveAndFlush(sprint);
+    }
+    @Override
     public Optional<Sprint> findById(String sprintId){
         return jpa.findById(sprintId);
     }

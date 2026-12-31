@@ -13,5 +13,6 @@ public interface SprintRepository {
     boolean existsByWorkspace_IdAndStatus(String workspaceId, SprintStatus status);
 
     Sprint save(Sprint sprint);
+    Sprint saveAndFlush(Sprint sprint);
     Optional<Sprint> findById(String sprintId);
 }
