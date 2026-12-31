@@ -29,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,6 +46,9 @@ import java.util.Set;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SprintAppServiceImpl implements SprintAppService {
+    // Unique index created by V7__unique_active_sprint_per_workspace.sql
+    private static final String ACTIVE_SPRINT_UNIQUE_KEY = "uk_sprint_one_active_per_wsp";
+
     WorkspaceRepository workspaceRepository;
     SprintRepository sprintRepository;
     EntityManager entityManager;
@@ -133,7 +137,17 @@ public class SprintAppServiceImpl implements SprintAppService {
         }
 
         sprint.setStatus(SprintStatus.InProgress);
-        sprintRepository.save(sprint);
+
+        // Flush here so the one-active-sprint unique index (V7) rejects a concurrent writer
+        // that bypassed the workspace lock, and the caller gets 1022 instead of a commit-time 500.
+        try {
+            sprintRepository.saveAndFlush(sprint);
+        } catch (DataIntegrityViolationException exception) {
+            if (isActiveSprintConflict(exception)) {
+                throw new AppException(ErrorCode.SPRINT_ALREADY_ACTIVE);
+            }
+            throw exception;
+        }
 
         List<UserStory> stories = userStoryRepository.findBySprint_Id(sprintId);
 
@@ -296,5 +310,10 @@ public class SprintAppServiceImpl implements SprintAppService {
         return userStoryMapper.toResponses(
                 userStoryRepository.findBySprint_Id(sprintId)
         );
+    }
+
+    private static boolean isActiveSprintConflict(DataIntegrityViolationException exception) {
+        String message = exception.getMostSpecificCause().getMessage();
+        return message != null && message.contains(ACTIVE_SPRINT_UNIQUE_KEY);
     }
 }
